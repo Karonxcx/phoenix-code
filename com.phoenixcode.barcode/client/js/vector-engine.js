@@ -737,7 +737,8 @@
         qrDotStyle: config.qrDotStyle || 'square',
         qrEyeStyle: config.qrEyeStyle || 'square',
         useEyeColor: !!config.useEyeColor,
-        qrLogo: config.qrLogo || 'none'
+        qrLogo: config.qrLogo || 'none',
+        qrCustomShapes: config.qrCustomShapes || []
       });
     } else {
       var isEanUpcFamily = /^(ean|upc|isbn|issn|ismn)/i.test(bcid);
