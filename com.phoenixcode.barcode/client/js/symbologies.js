@@ -753,10 +753,10 @@
   var PACKAGING_PRESETS = [
     {
       id: 'qr-phoenix',
-      label: '✦ QR Designer Phénix (35 mm)',
+      label: 'QR Designer Standard (35 mm)',
       bcid: 'qrcode',
       width: 35, unit: 'mm',
-      qrDotStyle: 'rounded', qrEyeStyle: 'leaf', qrLogo: 'phoenix-fire',
+      qrDotStyle: 'square', qrEyeStyle: 'square', qrLogo: 'none',
       useEyeColor: true, eyeColor: '#F24405', eclevel: 'H', quietZone: 2,
       colorMode: 'k100', overprint: true
     },
@@ -798,7 +798,7 @@
       label: 'QR Affiche / Vitrine (80 mm)',
       bcid: 'qrcode',
       width: 80, unit: 'mm',
-      qrDotStyle: 'dots', qrEyeStyle: 'circle', qrLogo: 'phoenix-fire',
+      qrDotStyle: 'square', qrEyeStyle: 'square', qrLogo: 'none',
       useEyeColor: true, eyeColor: '#F24405', eclevel: 'H', quietZone: 4,
       colorMode: 'k100', overprint: false
     },
