@@ -452,7 +452,8 @@
 
   function generateDesignerQR(bwipjs, config) {
     var ec = config.eclevel || 'M';
-    var hasLogo = config.qrLogo && config.qrLogo !== 'none';
+    var customShapes = config.qrCustomShapes && config.qrCustomShapes.length ? config.qrCustomShapes : [];
+    var hasLogo = (config.qrLogo && config.qrLogo !== 'none') || customShapes.length > 0;
     if (hasLogo && (ec === 'L' || ec === 'M')) {
       ec = 'H'; // Guarantee 30% error correction when center logo is active!
     }
@@ -659,7 +660,7 @@
     }
 
     // 3. Center Vector Phoenix Barcode Emblem!
-    if (hasLogo && global.PhoenixLogo) {
+    if (hasLogo && (global.PhoenixLogo || customShapes.length)) {
       var boxX = (qz + cutoutMin) * cell;
       var boxY = (qz + cutoutMin) * cell;
       var boxW = (cutoutMax - cutoutMin + 1) * cell;
@@ -670,20 +671,24 @@
       var oy = boxY + inset;
 
       var logoShapes = [];
-      for (var li = 0; li < global.PhoenixLogo.SHAPES.length; li++) {
-        var sp = global.PhoenixLogo.SHAPES[li];
-        var mapped = [];
-        for (var p = 0; p < sp.length; p++) {
-          mapped.push([r2(ox + sp[p][0] * s), r2(oy + sp[p][1] * s)]);
+      if (customShapes.length) {
+        for (var cli=0;cli<customShapes.length;cli++) {
+          var customPoly=[];
+          for(var cpi=0;cpi<customShapes[cli].length;cpi++) customPoly.push([r2(ox+customShapes[cli][cpi][0]/100*logoDrawSize),r2(oy+customShapes[cli][cpi][1]/100*logoDrawSize)]);
+          if(customPoly.length>=3)logoShapes.push(customPoly);
         }
-        logoShapes.push(mapped);
+      } else {
+        for (var li=0;li<global.PhoenixLogo.SHAPES.length;li++) {
+          var sp=global.PhoenixLogo.SHAPES[li],mapped=[];
+          for(var p=0;p<sp.length;p++)mapped.push([r2(ox+sp[p][0]*s),r2(oy+sp[p][1]*s)]);
+          logoShapes.push(mapped);
+        }
       }
-      var eyeMapped = [];
-      for (var ep = 0; ep < global.PhoenixLogo.EYE.length; ep++) {
-        eyeMapped.push([r2(ox + global.PhoenixLogo.EYE[ep][0] * s), r2(oy + global.PhoenixLogo.EYE[ep][1] * s)]);
-      }
+      var eyeMapped=[];
+      if(global.PhoenixLogo&&global.PhoenixLogo.EYE){for(var ep=0;ep<global.PhoenixLogo.EYE.length;ep++)eyeMapped.push([r2(ox+global.PhoenixLogo.EYE[ep][0]*s),r2(oy+global.PhoenixLogo.EYE[ep][1]*s)]);}
+      else eyeMapped=[[ox,oy],[ox+logoDrawSize,oy],[ox+logoDrawSize,oy+logoDrawSize],[ox,oy+logoDrawSize]];
       logoOverlay = {
-        mode: config.qrLogo, // 'phoenix-fire' | 'phoenix-mono'
+        mode: customShapes.length ? 'custom' : config.qrLogo, // built-in or imported SVG
         x: boxX, y: boxY, size: boxW,
         shapes: logoShapes,
         eyeCutout: eyeMapped
