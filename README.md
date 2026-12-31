@@ -5,107 +5,113 @@
 <h1 align="center">Phoenix Code v1.2</h1>
 
 <p align="center">
-  <strong>Extension Adobe Illustrator (Windows &amp; macOS) — Générateur 100% Vectoriel de Codes-Barres (111 types) &amp; QR Codes Designer</strong><br />
-  <sub>Développé par <a href="https://github.com/Karonxcx"><strong>AMRANI Hani (@Karonxcx)</strong></a> • Phoenix Suite</sub>
+  <strong>Adobe Illustrator Extension (Windows &amp; macOS) — 100% Vector Barcode Generator (111 symbologies) &amp; QR Code Designer</strong><br />
+  <sub>Developed by <a href="https://github.com/Karonxcx"><strong>AMRANI Hani (@Karonxcx)</strong></a> • Phoenix Suite</sub>
 </p>
 
 <p align="center">
   <img alt="Adobe Illustrator" src="https://img.shields.io/badge/Adobe%20Illustrator-CC%202019%E2%80%932027%2B-FF7C00?style=flat-square" />
-  <img alt="Platform" src="https://img.shields.io/badge/Plateformes-Windows%20.exe%20%7C%20macOS%20.dmg-181820?style=flat-square" />
-  <img alt="100% Vector" src="https://img.shields.io/badge/Sortie-100%25%20Vectoriel%20CMJN%20%2F%20RVB%20%2F%20Spot-F24405?style=flat-square" />
-  <img alt="Symbologies" src="https://img.shields.io/badge/Symbologies-111%20Codes%201D%20%26%202D-22C55E?style=flat-square" />
-  <img alt="License" src="https://img.shields.io/badge/Licence-MIT-blue?style=flat-square" />
+  <img alt="Platforms" src="https://img.shields.io/badge/Platforms-Windows%20.exe%20%7C%20macOS%20.dmg-181820?style=flat-square" />
+  <img alt="100% Vector" src="https://img.shields.io/badge/Output-100%25%20Vector%20CMYK%20%2F%20RGB%20%2F%20Spot-F24405?style=flat-square" />
+  <img alt="Symbologies" src="https://img.shields.io/badge/Symbologies-111%20%2D%201D%20%26%202D%20Codes-22C55E?style=flat-square" />
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" />
 </p>
 
 ---
 
-## Aperçu de l'interface adaptative & Fenêtre « À propos »
+## Responsive Interface Preview & About Window
 
-Phoenix Code s'adapte automatiquement à tous les écrans et dispositions d'Adobe Illustrator :
-- **Panneau ancré ultra-étroit (`280–355 px`)** : interface compacte sans débordement horizontal.
-- **Panneau standard (`356–759 px`)** : colonne verticale fluide avec barre d'actions fixe en bas.
-- **Mode Studio Large / Double Écran / 4K (`≥ 760 px`)** : mise en page **2 colonnes** avec grand aperçu vectoriel interactif (zoom `50–250%`), **indicateur de contraste ISO/WCAG en direct**, télémétrie prépresse et actions à gauche, réglages complets à droite.
-- **Fenêtre « À propos » (`ⓘ`)** : carte développeur (**AMRANI Hani**), diagnostics temps réel (Illustrator, fenêtre, moteur), raccourcis clavier et accès direct aux Releases.
+Phoenix Code automatically adapts to Adobe Illustrator panel sizes and workspace layouts:
+
+- **Ultra-narrow docked panel (`280–355 px`)**: compact interface with no horizontal overflow.
+- **Standard panel (`356–759 px`)**: fluid single-column layout with a fixed bottom action bar.
+- **Wide Studio / Dual Display / 4K mode (`≥ 760 px`)**: **two-column layout** with a large interactive vector preview (50–250% zoom), **live ISO/WCAG contrast indicator**, prepress telemetry and actions on the left, and full settings on the right.
+- **About window (`ⓘ`)**: developer card (**AMRANI Hani**), real-time diagnostics (Illustrator, panel, engine), keyboard shortcuts and direct access to Releases.
 
 <p align="center">
-  <img src="docs/screenshots/ui-wide-studio.png" alt="Phoenix Code v1.2 — Mode Studio Large Adaptatif" width="88%" />
+  <img src="docs/screenshots/ui-wide-studio.png" alt="Phoenix Code v1.2 — Responsive Wide Studio Mode" width="88%" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ui-about-modal.png" alt="Phoenix Code v1.2 — Fenêtre À propos" width="44%" />
+  <img src="docs/screenshots/ui-about-modal.png" alt="Phoenix Code v1.2 — About Window" width="44%" />
   &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/ui-docked-panel.png" alt="Phoenix Code v1.2 — Panneau Ancré" width="42%" />
+  <img src="docs/screenshots/ui-docked-panel.png" alt="Phoenix Code v1.2 — Docked Panel" width="42%" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/vector-samples.png" alt="Exemples 100% Vectoriels" width="76%" />
+  <img src="docs/screenshots/vector-samples.png" alt="100% Vector Output Samples" width="76%" />
 </p>
 
 ---
 
-## Fonctionnalités clés
+## Key Features
 
-### 100% Vectoriel Natif & Prépresse Pro dans Adobe Illustrator
-- **Tracés vectoriels purs** : chaque barre 1D est un rectangle fermé rempli (`PathItem`, zéro contour fragile) ; les codes 2D utilisent des **tracés transparents (`CompoundPathItem`)** et courbes de Bézier exactes (trous des anneaux QR, cibles MaxiCode, masque d'écrêtage Swiss QR).
-- **Texte vectorisé ou modifiable** : **Tracés vectorisés (Outlines OCR-B / OCR-A)** par défaut (zéro problème de police en imprimerie) ou **Texte modifiable (`PointText`)**, avec position Y (`Dessous`/`Dessus`/`Centré`), décalage, approche, texte alternatif et **couleur texte indépendante**.
-- **Colorimétrie Imprimerie** : **100% Noir pur (`K=100` CMJN)** par défaut, CMJN personnalisé, RVB/Hex, **Ton Direct (Spot / Pantone)** créé automatiquement dans le nuancier Illustrator, et **Repérage (`Registration`)**.
-- **Outils Prépresse & Qualité Scan** :
-  - **Indicateur de contraste ISO/WCAG en temps réel** (`✓ Contraste 21.0:1 • ISO`) + **Inversion des couleurs en 1 clic (`⇄ Inverser`)**.
-  - **Surimpression du noir (`fillOverprint`)** activable en 1 clic pour éviter les filets blancs au repérage offset/flexo.
-  - **Réduction de largeur de barre — BWR (`inkspread`)** pour compenser l'engraissement d'encre.
-  - **10 Préréglages Packaging & GS1 intégrés + Préréglages personnalisés sauvegardés** (`+ Enregistrer`), facteur d'échelle `25–400%`, cadre vectoriel, **Adapter à la sélection**, calque dédié `Phoenix Code` et fusion `CompoundPathItem`.
+### Native 100% Vector Output & Professional Prepress in Adobe Illustrator
 
-### 111 Symbologies Universelles (100% Hors-Ligne)
-- **QR & 2D (25)** : QR Code (+ Studio Designer), Micro QR, rMQR, Swiss QR, GS1 QR, GS1 Digital Link QR, Data Matrix (carré, rectangulaire, DMRE, GS1), PDF417, Compact PDF417, MicroPDF417, Aztec Code (Standard, Compact, Runes), MaxiCode (UPS), DotCode, GS1 DotCode, Han Xin, Code One, Ultracode, D3 AQR.
-- **Commerce & Édition (11)** : EAN-13, EAN-8, UPC-A, UPC-E, ISBN, ISSN, ISMN, EAN-14, EAN-5, EAN-2, Marks & Spencer.
-- **Logistique & Industrie 1D (30)** : Code 128, GS1-128, SSCC-18, Code 39/93 (+ Extended), ITF, ITF-14, Codabar, Code 11, Code 25 / Industrial / IATA / Matrix / COOP / Datalogic 2 of 5, MSI Plessey, Plessey UK, Telepen, PosiCode, Codablock F, Code 16K, Code 49, Channel Code, BC412.
-- **GS1 DataBar & Composites (21)** : DataBar Omnidirectional, Stacked, Truncated, Limited, Expanded, Coupon & tous les Composites GS1.
-- **Pharmacie & Santé (13)** : Pharmacode (1 & 2 pistes), Code 32, PZN, HIBC (Code 39, Code 128, Data Matrix, PDF417, QR, Aztec, Codablock F).
-- **Postal (11)** : USPS Intelligent Mail, POSTNET, PLANET, Royal Mail 4-State & Mailmark 2D, Australia Post, PostNL KIX, Japan Post, Deutsche Post Identcode & Leitcode, Flattermarken.
+- **Pure vector paths**: every 1D bar is a closed, filled rectangle (`PathItem`, no fragile strokes); 2D codes use **transparent paths (`CompoundPathItem`)** and precise Bézier curves (QR ring holes, MaxiCode targets, Swiss QR clipping mask).
+- **Outlined or editable text**: **outlined text (OCR-B / OCR-A)** by default to avoid font issues in print production, or **editable text (`PointText`)**, with Y-position (`Below`/`Above`/`Centered`), offset, tracking, alternative text and **independent text color**.
+- **Print color management**: **100% pure black (`K=100` CMYK)** by default, custom CMYK, RGB/Hex, **Spot Color (Spot / Pantone)** automatically created in Illustrator's swatches, and **Registration** color.
+- **Prepress & scan-quality tools**:
+  - **Live ISO/WCAG contrast indicator** (`✓ Contrast 21.0:1 • ISO`) and one-click **Invert Colors (`⇄ Invert`)**.
+  - One-click **black overprint (`fillOverprint`)** to prevent white gaps caused by misregistration in offset/flexographic printing.
+  - **Bar Width Reduction — BWR (`inkspread`)** to compensate for ink gain.
+  - **10 built-in Packaging & GS1 presets + saved custom presets** (`+ Save`), scale factor `25–400%`, vector frame, **Fit to Selection**, dedicated `Phoenix Code` layer and `CompoundPathItem` merging.
 
-### Studio QR Designer, Lot CSV & Raccourcis Clavier
-- **11 Assistants de Contenu QR** : URL, Texte, Wi-Fi, vCard 3.0, E-mail, Téléphone, SMS, WhatsApp, GPS, **Événement Calendrier (`vEvent`)** et **Paiement SEPA (`EPC QR`)**.
-- **Styles vectoriels sur mesure** : 5 formes de modules (`Carré`, `Arrondi`, `Points`, `Losange`, `Barres Phénix`), 4 styles de repères (`Carré`, `Arrondi`, `Cercle`, `Aile Phénix`), couleur d'accent dédiée, et **Logo Phénix Code-Barres vectoriel** au centre (correction `H 30%` automatique).
-- **Lot / Série + Import CSV** : grille vectorielle jusqu'à 100 codes avec aperçu visuel instantané.
-- **Raccourcis clavier** : `Ctrl/⌘ + ↵` Insérer • `Ctrl/⌘ + S` Export SVG • `Ctrl/⌘ + ⇧ + C` Copier SVG • `Ctrl/⌘ + K` Rechercher • `Échap` Fermer modale.
-- **Interface bilingue FR / EN**, densité (**Auto / Compact / Confort**), historique (15 derniers codes) et préférences sauvegardées automatiquement.
+### 111 Universal Symbologies (100% Offline)
 
----
+- **QR & 2D (25)**: QR Code (+ Designer Studio), Micro QR, rMQR, Swiss QR, GS1 QR, GS1 Digital Link QR, Data Matrix (square, rectangular, DMRE, GS1), PDF417, Compact PDF417, MicroPDF417, Aztec Code (Standard, Compact, Runes), MaxiCode (UPS), DotCode, GS1 DotCode, Han Xin, Code One, Ultracode, D3 AQR.
+- **Retail & Publishing (11)**: EAN-13, EAN-8, UPC-A, UPC-E, ISBN, ISSN, ISMN, EAN-14, EAN-5, EAN-2, Marks & Spencer.
+- **Logistics & Industrial 1D (30)**: Code 128, GS1-128, SSCC-18, Code 39/93 (+ Extended), ITF, ITF-14, Codabar, Code 11, Code 25 / Industrial / IATA / Matrix / COOP / Datalogic 2 of 5, MSI Plessey, Plessey UK, Telepen, PosiCode, Codablock F, Code 16K, Code 49, Channel Code, BC412.
+- **GS1 DataBar & Composites (21)**: DataBar Omnidirectional, Stacked, Truncated, Limited, Expanded, Coupon and all GS1 Composite variants.
+- **Pharmaceutical & Healthcare (13)**: Pharmacode (1 & 2-track), Code 32, PZN, HIBC (Code 39, Code 128, Data Matrix, PDF417, QR, Aztec, Codablock F).
+- **Postal (11)**: USPS Intelligent Mail, POSTNET, PLANET, Royal Mail 4-State & Mailmark 2D, Australia Post, PostNL KIX, Japan Post, Deutsche Post Identcode & Leitcode, Flattermarken.
 
-## Téléchargement & Installation
+### QR Designer Studio, CSV Batch Processing & Keyboard Shortcuts
 
-Rendez-vous sur la page **[Releases](../../releases/latest)** et téléchargez l'installateur correspondant à votre système :
-
-### Windows (10 / 11) — Installateur `.exe`
-1. Fermez Adobe Illustrator.
-2. Téléchargez et lancez **`Phoenix_Code_Setup_Win_v1.2.0.exe`**.
-3. Suivez l'assistant d'installation (active automatiquement Adobe CEP `CSXS 8–16`, installe l'extension, les logos vectoriels et le désinstalleur Windows).
-4. Relancez Adobe Illustrator → **`Fenêtre > Extensions (héritées) > Phoenix Code — Codes-Barres & QR`**.
-
-### macOS (Apple Silicon M1–M4 & Intel) — `.dmg` ou `.zip`
-1. Quittez complètement Adobe Illustrator (`Cmd + Q`).
-2. Téléchargez **`Phoenix_Code_Setup_Mac_v1.2.0.dmg`** *(ou `Phoenix_Code_Setup_Mac_v1.2.0.zip`)*.
-3. Ouvrez-le puis double-cliquez sur **`Installer Phoenix Code.app`** *(clic droit → Ouvrir si Gatekeeper demande confirmation)* ou sur **`Installer Phoenix Code.command`**.
-4. Relancez Adobe Illustrator → **`Fenêtre > Extensions (héritées) > Phoenix Code — Codes-Barres & QR`**.
+- **11 QR content assistants**: URL, Text, Wi-Fi, vCard 3.0, Email, Phone, SMS, WhatsApp, GPS, **Calendar Event (`vEvent`)** and **SEPA Payment (`EPC QR`)**.
+- **Custom vector styles**: 5 module shapes (`Square`, `Rounded`, `Dots`, `Diamond`, `Phoenix Bars`), 4 finder styles (`Square`, `Rounded`, `Circle`, `Phoenix Wing`), dedicated accent color, and a **vector Phoenix Code barcode logo** in the center (automatic `H 30%` correction).
+- **Batch / Series + CSV import**: vector grid for up to 100 codes with instant visual preview.
+- **Keyboard shortcuts**: `Ctrl/⌘ + ↵` Insert • `Ctrl/⌘ + S` Export SVG • `Ctrl/⌘ + ⇧ + C` Copy SVG • `Ctrl/⌘ + K` Search • `Esc` Close dialog.
+- **Bilingual FR / EN interface**, density settings (**Auto / Compact / Comfortable**), history (last 15 codes) and automatically saved preferences.
 
 ---
 
-## Développement & Tests
+## Download & Installation
+
+Visit the **[Releases](../../releases/latest)** page and download the installer for your operating system:
+
+### Windows (10 / 11) — `.exe` Installer
+
+1. Close Adobe Illustrator.
+2. Download and run **`Phoenix_Code_Setup_Win_v1.2.0.exe`**.
+3. Follow the installation wizard (automatically enables Adobe CEP `CSXS 8–16`, installs the extension, vector logos and Windows uninstaller).
+4. Restart Adobe Illustrator → **`Window > Extensions (Legacy) > Phoenix Code — Barcodes & QR`**.
+
+### macOS (Apple Silicon M1–M4 & Intel) — `.dmg` or `.zip`
+
+1. Quit Adobe Illustrator completely (`Cmd + Q`).
+2. Download **`Phoenix_Code_Setup_Mac_v1.2.0.dmg`** *(or `Phoenix_Code_Setup_Mac_v1.2.0.zip`)*.
+3. Open it, then double-click **`Install Phoenix Code.app`** *(right-click → Open if Gatekeeper asks for confirmation)* or **`Install Phoenix Code.command`**.
+4. Restart Adobe Illustrator → **`Window > Extensions (Legacy) > Phoenix Code — Barcodes & QR`**.
+
+---
+
+## Development & Testing
 
 ```bash
 npm install
-npm test                         # Vérifie les 111 symbologies, QR Designer, presets, ES3 & DOM Illustrator
-npm run build:releases           # Compile Phoenix_Code_Setup_Win.exe, Mac ZIP, ZXP & Logos
+npm test                         # Tests 111 symbologies, QR Designer, presets, ES3 & Illustrator DOM
+npm run build:releases           # Builds Phoenix_Code_Setup_Win.exe, Mac ZIP, ZXP & logos
 ```
 
 ---
 
-## Développeur / Auteur
+## Developer / Author
 
 **AMRANI Hani** — [@Karonxcx](https://github.com/Karonxcx)
 
-Membre de la suite **Phoenix** pour créatifs & production graphique (aux côtés de [Phoenix Prepress](https://github.com/Karonxcx/phoenix-prepress) et [Phoenix Vision](https://github.com/Karonxcx/PhoenixVision)).
+Part of the **Phoenix** suite for creative professionals and graphic production, alongside [Phoenix Prepress](https://github.com/Karonxcx/phoenix-prepress) and [Phoenix Vision](https://github.com/Karonxcx/PhoenixVision).
 
-## Licence
+## License
 
-Distribué sous licence **MIT** — © 2026 **AMRANI Hani** — voir [LICENSE](LICENSE).
+Distributed under the **MIT License** — © 2026 **AMRANI Hani** — see [LICENSE](LICENSE).
