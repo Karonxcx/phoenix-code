@@ -160,8 +160,3 @@ Phoenix Code is part of the Phoenix creative-production suite.
 ## License
 
 Released under the [MIT License](LICENSE). Copyright © 2026 Karonxcx.
-
-
-## Developer
-
-**Karonxcx** — [GitHub profile](https://github.com/Karonxcx).
