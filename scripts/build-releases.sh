@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="1.2.1"
+VERSION="1.2.2"
 BUILD_TMP="${ROOT_DIR}/.build-release"
 DIST_DIR="${ROOT_DIR}/dist"
 
@@ -47,9 +47,9 @@ cat > "${APP_DIR}/Contents/Info.plist" << 'PLISTEOF'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.2.1</string>
+  <string>1.2.2</string>
   <key>CFBundleVersion</key>
-  <string>1.2.1</string>
+  <string>1.2.2</string>
   <key>NSHumanReadableCopyright</key>
   <string>© 2026 AMRANI Hani (@Karonxcx)</string>
   <key>LSMinimumSystemVersion</key>
@@ -83,7 +83,7 @@ rm -rf "${EXT_DEST}"
 cp -R "${EXT_SRC}" "${EXT_DEST}"
 xattr -dr com.apple.quarantine "${EXT_DEST}" >/dev/null 2>&1 || true
 
-osascript -e 'display dialog "Phoenix Code v1.2.1 (par AMRANI Hani) a été installé avec succès pour Adobe Illustrator (macOS) !\n\nQuittez complètement Adobe Illustrator (Cmd+Q), relancez-le puis ouvrez :\nFenêtre > Extensions (héritées) > Phoenix Code — Codes-Barres & QR" buttons {"Terminer"} default button 1 with icon note with title "Phoenix Code v1.2.1 — Installation réussie"'
+osascript -e 'display dialog "Phoenix Code v1.2.2 (par AMRANI Hani) a été installé avec succès pour Adobe Illustrator (macOS) !\n\nQuittez complètement Adobe Illustrator (Cmd+Q), relancez-le puis ouvrez :\nFenêtre > Extensions (héritées) > Phoenix Code — Codes-Barres & QR" buttons {"Terminer"} default button 1 with icon note with title "Phoenix Code v1.2.2 — Installation réussie"'
 MACEOF
 chmod +x "${APP_DIR}/Contents/MacOS/install"
 
@@ -95,7 +95,7 @@ EXT_SRC="${SCRIPT_DIR}/com.phoenixcode.barcode"
 EXT_DEST="${HOME}/Library/Application Support/Adobe/CEP/extensions/com.phoenixcode.barcode"
 
 echo "============================================================"
-echo "  PHOENIX CODE v1.2.1 — Installateur Adobe Illustrator (Mac)"
+echo "  PHOENIX CODE v1.2.2 — Installateur Adobe Illustrator (Mac)"
 echo "  Développé par AMRANI Hani (@Karonxcx)"
 echo "  Compatible macOS Apple Silicon (M1–M4) & Intel"
 echo "============================================================"
@@ -125,7 +125,7 @@ echo ""
 echo "Quittez complètement Adobe Illustrator (Cmd+Q), relancez-le puis ouvrez :"
 echo "  Fenêtre > Extensions (héritées) > Phoenix Code — Codes-Barres & QR"
 echo "============================================================"
-osascript -e 'display notification "Redémarrez Adobe Illustrator puis ouvrez Fenêtre > Extensions (héritées) > Phoenix Code." with title "Phoenix Code v1.2.1 installé !"' >/dev/null 2>&1 || true
+osascript -e 'display notification "Redémarrez Adobe Illustrator puis ouvrez Fenêtre > Extensions (héritées) > Phoenix Code." with title "Phoenix Code v1.2.2 installé !"' >/dev/null 2>&1 || true
 read -r -p "Appuyez sur Entrée pour fermer..."
 CMDEOF
 chmod +x "${MAC_STAGE}/Installer Phoenix Code.command"
@@ -143,7 +143,7 @@ chmod +x "${MAC_STAGE}/Desinstaller Phoenix Code.command"
 
 cat > "${MAC_STAGE}/LISEZMOI-MAC.txt" << 'MACREADME'
 ================================================================
-  PHOENIX CODE v1.2.1 — Edition macOS (Apple Silicon & Intel)
+  PHOENIX CODE v1.2.2 — Edition macOS (Apple Silicon & Intel)
   Développé par AMRANI Hani (@Karonxcx)
   Extension 100% Vectorielle pour Adobe Illustrator CC 2019–2027+
 ================================================================
