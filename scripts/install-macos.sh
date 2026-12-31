@@ -6,7 +6,7 @@ EXT_SRC="${SCRIPT_DIR}/../com.phoenixcode.barcode"
 EXT_DEST="${HOME}/Library/Application Support/Adobe/CEP/extensions/com.phoenixcode.barcode"
 
 echo "========================================================"
-echo "  PHOENIX CODE v1.2.0 — Installateur Illustrator (macOS)"
+echo "  PHOENIX CODE v1.2.2 — Installateur Illustrator (macOS)"
 echo "  Développé par AMRANI Hani (@Karonxcx)"
 echo "========================================================"
 
