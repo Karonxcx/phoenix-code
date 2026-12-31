@@ -1,5 +1,5 @@
 ; ============================================================================
-; Phoenix Code v1.2.1 — Windows Setup Installer (NSIS Modern UI 2, Unicode)
+; Phoenix Code v1.2.2 — Windows Setup Installer (NSIS Modern UI 2, Unicode)
 ; Developed by AMRANI Hani (@Karonxcx) — https://github.com/Karonxcx/phoenix-code
 ; Installs Phoenix Code CEP Extension into Adobe Illustrator CC 2019–2027+
 ; ============================================================================
@@ -10,7 +10,7 @@ SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 
 !define APP_NAME        "Phoenix Code"
-!define APP_VERSION     "1.2.1"
+!define APP_VERSION     "1.2.2"
 !define APP_PUBLISHER   "AMRANI Hani (@Karonxcx)"
 !define APP_URL         "https://github.com/Karonxcx/phoenix-code"
 !define EXT_ID          "com.phoenixcode.barcode"
