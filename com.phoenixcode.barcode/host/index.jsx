@@ -43,13 +43,111 @@ $.global.PhoenixCodeHost = (function () {
     }
 
     function parseJSON(str) {
-        if (!str || typeof str !== 'string') return null;
-        // ExtendScript ES3 has no native JSON.parse; validate basic JSON structure before eval
-        var trimmed = str.replace(/^\s+|\s+$/g, '');
-        if (trimmed.charAt(0) !== '{' && trimmed.charAt(0) !== '[') {
-            throw new Error('Payload JSON invalide.');
+        if (str === null || str === undefined || typeof str !== 'string') return null;
+
+        // Strict recursive-descent JSON parser (ExtendScript ES3 compatible).
+        // Never evaluate payload text as JavaScript.
+        var pos = 0;
+        var len = str.length;
+
+        function skipWhitespace() {
+            while (pos < len) {
+                var ch = str.charAt(pos);
+                if (ch === ' ' || ch === '\\t' || ch === '\\r' || ch === '\\n') pos++;
+                else break;
+            }
         }
-        return eval('(' + trimmed + ')');
+
+        function parseString() {
+            var out = '';
+            if (str.charAt(pos) !== '"') throw new Error('Chaîne JSON attendue.');
+            pos++;
+            while (pos < len) {
+                var ch = str.charAt(pos++);
+                if (ch === '"') return out;
+                if (ch === '\\\\') {
+                    if (pos >= len) throw new Error('Échappement JSON incomplet.');
+                    var esc = str.charAt(pos++);
+                    if (esc === '"' || esc === '\\\\' || esc === '/') out += esc;
+                    else if (esc === 'b') out += '\\b';
+                    else if (esc === 'f') out += '\\f';
+                    else if (esc === 'n') out += '\\n';
+                    else if (esc === 'r') out += '\\r';
+                    else if (esc === 't') out += '\\t';
+                    else if (esc === 'u') {
+                        var hex = str.substr(pos, 4);
+                        if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new Error('Séquence Unicode JSON invalide.');
+                        out += String.fromCharCode(parseInt(hex, 16));
+                        pos += 4;
+                    } else throw new Error('Échappement JSON invalide.');
+                } else {
+                    if (ch.charCodeAt(0) < 32) throw new Error('Caractère de contrôle interdit dans une chaîne JSON.');
+                    out += ch;
+                }
+            }
+            throw new Error('Chaîne JSON non terminée.');
+        }
+
+        function parseNumber() {
+            var rest = str.substring(pos);
+            var match = /^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(rest);
+            if (!match) throw new Error('Nombre JSON invalide.');
+            pos += match[0].length;
+            var value = Number(match[0]);
+            if (!isFinite(value)) throw new Error('Nombre JSON hors limites.');
+            return value;
+        }
+
+        function parseValue() {
+            skipWhitespace();
+            var ch = str.charAt(pos);
+            if (ch === '"') return parseString();
+            if (ch === '{') {
+                pos++;
+                var obj = {};
+                skipWhitespace();
+                if (str.charAt(pos) === '}') { pos++; return obj; }
+                while (pos < len) {
+                    skipWhitespace();
+                    if (str.charAt(pos) !== '"') throw new Error('Clé JSON attendue.');
+                    var key = parseString();
+                    skipWhitespace();
+                    if (str.charAt(pos++) !== ':') throw new Error('Deux-points JSON attendu.');
+                    obj[key] = parseValue();
+                    skipWhitespace();
+                    var sep = str.charAt(pos++);
+                    if (sep === '}') return obj;
+                    if (sep !== ',') throw new Error('Séparateur JSON invalide.');
+                }
+                throw new Error('Objet JSON non terminé.');
+            }
+            if (ch === '[') {
+                pos++;
+                var arr = [];
+                skipWhitespace();
+                if (str.charAt(pos) === ']') { pos++; return arr; }
+                while (pos < len) {
+                    arr.push(parseValue());
+                    skipWhitespace();
+                    var arraySep = str.charAt(pos++);
+                    if (arraySep === ']') return arr;
+                    if (arraySep !== ',') throw new Error('Séparateur de tableau JSON invalide.');
+                }
+                throw new Error('Tableau JSON non terminé.');
+            }
+            if (str.substr(pos, 4) === 'true') { pos += 4; return true; }
+            if (str.substr(pos, 5) === 'false') { pos += 5; return false; }
+            if (str.substr(pos, 4) === 'null') { pos += 4; return null; }
+            if (ch === '-' || (ch >= '0' && ch <= '9')) return parseNumber();
+            throw new Error('Valeur JSON invalide à la position ' + pos + '.');
+        }
+
+        skipWhitespace();
+        if (pos >= len) throw new Error('Payload JSON vide.');
+        var result = parseValue();
+        skipWhitespace();
+        if (pos !== len) throw new Error('Données supplémentaires après le JSON.');
+        return result;
     }
 
     function ok(data) {
