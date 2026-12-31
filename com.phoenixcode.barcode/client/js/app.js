@@ -1360,6 +1360,10 @@
     bindSegGroup('qrDotStyleGroup', function (v) { state.qrDotStyle = v; regeneratePreview(); });
     bindSegGroup('qrEyeStyleGroup', function (v) { state.qrEyeStyle = v; regeneratePreview(); });
     bindSegGroup('qrLogoGroup', function (v) {
+      state.qrCustomShapes = [];
+      $('qrCustomLogoFile').value = '';
+      $('qrCustomLogoStatus').textContent = 'Aucun logo importé.';
+      $('btnClearQrCustomLogo').classList.add('hidden');
       state.qrLogo = v;
       if (v !== 'none') $('qrEcLevel').value = 'H';
       regeneratePreview();
