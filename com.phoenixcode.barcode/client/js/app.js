@@ -1,0 +1,1238 @@
+/* ============================================================================
+ * Phoenix Code v1.1 — Adaptive Panel Controller & Adobe Illustrator CEP Bridge
+ * ============================================================================ */
+(function () {
+  'use strict';
+
+  var catalog = [];
+  var currentSym = null;
+  var currentIR = null;
+  var currentSvg = '';
+  var activeCategory = 'popular';
+  var activeQrTemplate = 'url';
+  var qrFieldValues = {};
+  var HISTORY_KEY = 'phoenixcode_history_v1';
+
+  var state = {
+    qrDotStyle: 'rounded',
+    qrEyeStyle: 'leaf',
+    qrLogo: 'phoenix-fire',
+    textMode: 'outlines',
+    colorMode: 'k100',
+    batchMode: 'sequence',
+    logoMode: 'fire',
+    density: 'auto', // auto | compact | comfort
+    lang: 'fr',      // fr | en
+    activeTab: 'generator',
+    inIllustrator: false,
+    csInterface: null
+  };
+
+  var I18N = {
+    fr: {
+      subtitle: 'Barcode & QR Studio • 111 Types',
+      tabGen: '▌ Générateur',
+      tabBatch: '▦ Lot / Série',
+      tabLogo: '✦ Logo Phénix',
+      presetsTitle: 'Préréglages Pro & GS1',
+      applyBtn: 'Appliquer',
+      clearHist: 'Effacer historique',
+      symTitle: 'Type de code',
+      dataTitle: 'Données à encoder',
+      exampleBtn: '↻ Charger un exemple',
+      accQr: '✦ Style QR Vectoriel & Logo',
+      accDims: '📐 Dimensions, Échelle, BWR & Cadre',
+      accTypo: 'Aa Texte Lisible & Vectorisation',
+      accColors: '🎨 Couleurs Pro Print & Prépresse',
+      insertBtn: '✦ Insérer en Vectoriel dans Illustrator',
+      teleColor: 'Colorimétrie',
+      telePrepress: 'Prépresse',
+      telePoints: 'Format (pt)',
+      qrModules: 'Forme des modules',
+      qrEyes: 'Style des repères (Yeux)',
+      qrCenterLogo: 'Logo central vectoriel',
+      qrEc: 'Correction d’erreur',
+      qrQz: 'Marge calme (modules)',
+      qrEyeAccent: 'Couleur d’accent distincte pour les repères'
+    },
+    en: {
+      subtitle: 'Vector Barcode & QR Studio • 111 Types',
+      tabGen: '▌ Generator',
+      tabBatch: '▦ Batch / Series',
+      tabLogo: '✦ Phoenix Logo',
+      presetsTitle: 'Pro & GS1 Presets',
+      applyBtn: 'Apply',
+      clearHist: 'Clear history',
+      symTitle: 'Barcode Type',
+      dataTitle: 'Data to Encode',
+      exampleBtn: '↻ Load Example',
+      accQr: '✦ Vector QR Designer & Logo',
+      accDims: '📐 Dimensions, Scale, BWR & Frame',
+      accTypo: 'Aa Human-Readable Text & Outlines',
+      accColors: '🎨 Pro Print Colors & Prepress',
+      insertBtn: '✦ Insert Native Vector in Illustrator',
+      teleColor: 'Color Space',
+      telePrepress: 'Prepress',
+      telePoints: 'Size (pt)',
+      qrModules: 'Module Shape',
+      qrEyes: 'Finder Eye Style',
+      qrCenterLogo: 'Center Vector Logo',
+      qrEc: 'Error Correction',
+      qrQz: 'Quiet Zone (modules)',
+      qrEyeAccent: 'Custom Accent Color for Finder Eyes'
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // --- Toast ---
+  var toastTimer = null;
+  function showToast(msg, isErr) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.toggle('error', !!isErr);
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 3400);
+  }
+
+  // --- Adaptive Layout Manager (Seamless Dock Relocation on Wide vs Narrow Screens) ---
+  function syncAdaptiveLayout() {
+    var wide = window.innerWidth >= 760;
+    var dock = $('generatorDock');
+    var anchor = $('wideDockAnchor');
+    var shell = $('appShell');
+
+    if (wide) {
+      if (dock.parentNode !== anchor) {
+        anchor.appendChild(dock);
+        dock.classList.add('dock-wide-inline');
+      }
+      dock.classList.remove('hidden');
+    } else {
+      if (dock.parentNode !== shell) {
+        shell.appendChild(dock);
+        dock.classList.remove('dock-wide-inline');
+      }
+      dock.classList.toggle('hidden', state.activeTab !== 'generator');
+    }
+  }
+
+  // --- Language Switcher ---
+  function applyLanguage() {
+    var dict = I18N[state.lang] || I18N.fr;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (dict[k]) nodes[i].textContent = dict[k];
+    }
+    $('btnLangToggle').textContent = state.lang.toUpperCase();
+  }
+
+  // --- Adobe CEP / Illustrator Connection & Theme Sync ---
+  function initCEP() {
+    var isCEP = typeof window.__adobe_cep__ !== 'undefined' && typeof CSInterface === 'function';
+    if (!isCEP) {
+      $('hostStatusLabel').textContent = 'Aperçu';
+      return;
+    }
+    try {
+      var cs = new CSInterface();
+      state.csInterface = cs;
+      state.inIllustrator = true;
+      $('hostPill').classList.add('connected');
+      $('hostStatusLabel').textContent = 'Illustrator';
+
+      var syncSkin = function () {
+        try {
+          var env = cs.getHostEnvironment();
+          var bg = env && env.appSkinInfo && env.appSkinInfo.panelBackgroundColor && env.appSkinInfo.panelBackgroundColor.color;
+          if (bg) {
+            var lum = 0.299 * bg.red + 0.587 * bg.green + 0.114 * bg.blue;
+            document.body.classList.toggle('theme-light', lum > 128);
+            updateThemeToggleIcon();
+          }
+        } catch (e) {}
+      };
+      syncSkin();
+      cs.addEventListener(CSInterface.THEME_COLOR_CHANGED_EVENT, syncSkin);
+
+      cs.evalScript('PhoenixCodeHost.getHostInfo()', function (res) {
+        try {
+          var info = JSON.parse(res);
+          if (info && info.ok && info.hasDocument) {
+            $('hostStatusLabel').textContent = 'AI • ' + info.colorSpace;
+          }
+        } catch (e) {}
+      });
+    } catch (e) {
+      state.inIllustrator = false;
+    }
+  }
+
+  function updateThemeToggleIcon() {
+    $('btnThemeToggle').textContent = document.body.classList.contains('theme-light') ? '☾' : '☀';
+  }
+
+  function callHost(fnName, payloadObj, callback) {
+    if (!state.inIllustrator || !state.csInterface) {
+      callback({ ok: false, notConnected: true });
+      return;
+    }
+    var jsonStr = JSON.stringify(payloadObj);
+    var script = 'PhoenixCodeHost.' + fnName + '(' + JSON.stringify(jsonStr) + ')';
+    state.csInterface.evalScript(script, function (res) {
+      if (!res || res === 'EvalScript error.') {
+        callback({ ok: false, error: 'Erreur d’exécution ExtendScript dans Adobe Illustrator.' });
+        return;
+      }
+      try {
+        callback(JSON.parse(res));
+      } catch (e) {
+        callback({ ok: false, error: 'Réponse Illustrator inattendue : ' + res });
+      }
+    });
+  }
+
+  // --- Segmented Helper ---
+  function bindSegGroup(groupId, onChange) {
+    var group = $(groupId);
+    if (!group) return;
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      var btns = group.querySelectorAll('.seg-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      btn.classList.add('active');
+      onChange(btn.getAttribute('data-val'));
+    });
+  }
+
+  function setSegActive(groupId, val) {
+    var group = $(groupId);
+    if (!group) return;
+    var btns = group.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-val') === val);
+    }
+  }
+
+  // --- History Persistence ---
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(HISTORY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistoryEntry(bcid, symName, text) {
+    try {
+      var list = loadHistory().filter(function (x) {
+        return !(x.bcid === bcid && x.text === text);
+      });
+      list.unshift({ bcid: bcid, symName: symName, text: text });
+      if (list.length > 15) list = list.slice(0, 15);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      renderHistory();
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    var list = loadHistory();
+    var strip = $('historyStrip');
+    var clearBtn = $('btnClearHistory');
+    strip.innerHTML = '';
+    strip.classList.toggle('hidden', !list.length);
+    clearBtn.classList.toggle('hidden', !list.length);
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'history-chip';
+      chip.textContent = it.bcid.toUpperCase() + ': ' + it.text.replace(/\s+/g, ' ').slice(0, 20);
+      chip.title = it.symName + ' — ' + it.text;
+      chip.setAttribute('data-idx', String(i));
+      strip.appendChild(chip);
+    }
+  }
+
+  // --- Packaging & GS1 Presets ---
+  function renderPresets() {
+    var sel = $('presetSelect');
+    sel.innerHTML = '';
+    var presets = PhoenixSymbologies.PACKAGING_PRESETS || [];
+    for (var i = 0; i < presets.length; i++) {
+      var p = presets[i];
+      var opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label;
+      sel.appendChild(opt);
+    }
+  }
+
+  function applyPresetById(id) {
+    var presets = PhoenixSymbologies.PACKAGING_PRESETS || [];
+    var p = null;
+    for (var i = 0; i < presets.length; i++) {
+      if (presets[i].id === id) { p = presets[i]; break; }
+    }
+    if (!p) return;
+
+    selectSymbology(p.bcid, true);
+    if (p.width !== undefined) $('optWidth').value = p.width;
+    if (p.unit) $('optUnit').value = p.unit;
+    if (p.barHeight !== undefined) $('optBarHeight').value = p.barHeight;
+    $('optMag').value = 100;
+    if (p.includeText !== undefined) $('optIncludeText').checked = !!p.includeText;
+    if (p.guardwhitespace !== undefined) $('optGuardWhitespace').checked = !!p.guardwhitespace;
+    if (p.inkspread !== undefined) $('optInkspread').value = p.inkspread;
+    if (p.textMode) { state.textMode = p.textMode; setSegActive('textModeGroup', p.textMode); }
+    if (p.colorMode) {
+      state.colorMode = p.colorMode;
+      setSegActive('colorModeGroup', p.colorMode);
+      updateColorControlsVisibility();
+    }
+    if (p.overprint !== undefined) $('optOverprint').checked = !!p.overprint;
+    if (p.showBorder !== undefined) {
+      $('optShowBorder').checked = !!p.showBorder;
+      $('borderControls').classList.toggle('hidden', !p.showBorder);
+      if (p.borderWidth) $('optBorderWidth').value = p.borderWidth;
+    }
+    if (p.qrDotStyle) { state.qrDotStyle = p.qrDotStyle; setSegActive('qrDotStyleGroup', p.qrDotStyle); }
+    if (p.qrEyeStyle) { state.qrEyeStyle = p.qrEyeStyle; setSegActive('qrEyeStyleGroup', p.qrEyeStyle); }
+    if (p.qrLogo) { state.qrLogo = p.qrLogo; setSegActive('qrLogoGroup', p.qrLogo); }
+    if (p.useEyeColor !== undefined) {
+      $('qrUseEyeColor').checked = !!p.useEyeColor;
+      $('qrEyeColorRow').classList.toggle('hidden', !p.useEyeColor);
+      if (p.eyeColor) {
+        $('qrEyeColorPicker').value = p.eyeColor;
+        $('qrEyeColorHex').value = p.eyeColor;
+      }
+    }
+    if (p.eclevel) $('qrEcLevel').value = p.eclevel;
+    if (p.quietZone !== undefined) $('qrQuietZone').value = p.quietZone;
+
+    regeneratePreview();
+    showToast('Préréglage appliqué : ' + p.label);
+  }
+
+  // --- Catalog UI ---
+  function renderCategories() {
+    var row = $('catRow');
+    row.innerHTML = '';
+    var cats = PhoenixSymbologies.CATEGORIES;
+    for (var i = 0; i < cats.length; i++) {
+      var c = cats[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-chip' + (c.id === activeCategory ? ' active' : '');
+      btn.textContent = c.icon + ' ' + c.label;
+      btn.setAttribute('data-cat', c.id);
+      row.appendChild(btn);
+    }
+    var allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'cat-chip' + (activeCategory === 'all' ? ' active' : '');
+    allBtn.textContent = 'Tous (' + catalog.length + ')';
+    allBtn.setAttribute('data-cat', 'all');
+    row.appendChild(allBtn);
+  }
+
+  function renderFavorites() {
+    var strip = $('favStrip');
+    strip.innerHTML = '';
+    var favs = catalog.filter(function (s) { return s.popular; });
+    for (var i = 0; i < favs.length; i++) {
+      var s = favs[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (currentSym && currentSym.bcid === s.bcid ? ' active' : '');
+      btn.textContent = s.name.replace(/\s*\(.*?\)/, '');
+      btn.setAttribute('data-bcid', s.bcid);
+      strip.appendChild(btn);
+    }
+  }
+
+  function populateSelect(filterText) {
+    var sel = $('symSelect');
+    var q = (filterText || '').trim().toLowerCase();
+    var filtered = catalog.filter(function (s) {
+      if (q) {
+        return s.name.toLowerCase().indexOf(q) !== -1 ||
+               s.bcid.toLowerCase().indexOf(q) !== -1 ||
+               s.desc.toLowerCase().indexOf(q) !== -1;
+      }
+      if (activeCategory === 'popular') return s.popular;
+      if (activeCategory === 'all') return true;
+      return s.cat === activeCategory;
+    });
+    if (!filtered.length) filtered = catalog;
+
+    sel.innerHTML = '';
+    for (var i = 0; i < filtered.length; i++) {
+      var s = filtered[i];
+      var opt = document.createElement('option');
+      opt.value = s.bcid;
+      opt.textContent = s.name + ' [' + s.bcid + ']';
+      sel.appendChild(opt);
+    }
+
+    if (currentSym && filtered.some(function (x) { return x.bcid === currentSym.bcid; })) {
+      sel.value = currentSym.bcid;
+    } else if (filtered.length) {
+      selectSymbology(filtered[0].bcid, false);
+    }
+  }
+
+  function selectSymbology(bcid, resetData) {
+    var found = null;
+    for (var i = 0; i < catalog.length; i++) {
+      if (catalog[i].bcid === bcid) { found = catalog[i]; break; }
+    }
+    if (!found) return;
+    currentSym = found;
+
+    $('symDesc').textContent = found.desc;
+    $('dataHint').textContent = found.hint || '';
+    $('statSym').textContent = found.name.replace(/\s*\(.*?\)/, '');
+    $('batchSymLabel').textContent = found.name;
+
+    var pills = $('favStrip').querySelectorAll('.pill-btn');
+    for (var p = 0; p < pills.length; p++) {
+      pills[p].classList.toggle('active', pills[p].getAttribute('data-bcid') === bcid);
+    }
+    if ($('symSelect').value !== bcid) {
+      var exists = false;
+      for (var o = 0; o < $('symSelect').options.length; o++) {
+        if ($('symSelect').options[o].value === bcid) { exists = true; break; }
+      }
+      if (!exists) {
+        activeCategory = 'all';
+        renderCategories();
+        populateSelect('');
+      }
+      $('symSelect').value = bcid;
+    }
+
+    var isDesignerQR = !!found.supportsDesignerQR;
+    $('qrBuilderWrap').classList.toggle('hidden', !isDesignerQR);
+    $('rawDataWrap').classList.toggle('hidden', isDesignerQR);
+    $('accQrStyle').classList.toggle('hidden', !isDesignerQR);
+    $('accTypography').classList.toggle('hidden', found.is2D);
+    $('rowBarHeight').classList.toggle('hidden', found.is2D);
+    $('borderSection').classList.toggle('hidden', isDesignerQR);
+
+    $('optWidth').value = found.defaultWidthMm;
+    $('optBarHeight').value = found.defaultHeightMm;
+    $('optIncludeText').checked = !!found.hasText;
+
+    if (resetData !== false) {
+      if (isDesignerQR) {
+        renderQrTemplateFields();
+      } else {
+        $('barcodeData').value = found.example;
+      }
+    }
+    regeneratePreview();
+  }
+
+  // --- Structured QR Builder ---
+  function renderQrTemplateStrip() {
+    var strip = $('qrTplStrip');
+    strip.innerHTML = '';
+    var tpls = PhoenixSymbologies.QR_TEMPLATES;
+    for (var i = 0; i < tpls.length; i++) {
+      var t = tpls[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-chip' + (t.id === activeQrTemplate ? ' active' : '');
+      btn.textContent = t.label;
+      btn.setAttribute('data-tpl', t.id);
+      strip.appendChild(btn);
+    }
+  }
+
+  function getActiveQrTpl() {
+    var tpls = PhoenixSymbologies.QR_TEMPLATES;
+    for (var i = 0; i < tpls.length; i++) {
+      if (tpls[i].id === activeQrTemplate) return tpls[i];
+    }
+    return tpls[0];
+  }
+
+  function renderQrTemplateFields() {
+    var tpl = getActiveQrTpl();
+    var box = $('qrTplFields');
+    box.innerHTML = '';
+    if (!qrFieldValues[tpl.id]) {
+      qrFieldValues[tpl.id] = {};
+      for (var d = 0; d < tpl.fields.length; d++) {
+        qrFieldValues[tpl.id][tpl.fields[d].id] = tpl.fields[d].value || '';
+      }
+    }
+    var vals = qrFieldValues[tpl.id];
+
+    for (var i = 0; i < tpl.fields.length; i++) {
+      var f = tpl.fields[i];
+      var wrap = document.createElement('div');
+      var lbl = document.createElement('div');
+      lbl.className = 'field-label';
+      lbl.innerHTML = '<span>' + f.label + '</span>';
+      wrap.appendChild(lbl);
+
+      var ctrl;
+      if (f.type === 'textarea') {
+        ctrl = document.createElement('textarea');
+        ctrl.rows = 2;
+        ctrl.value = vals[f.id] || '';
+      } else if (f.type === 'select') {
+        ctrl = document.createElement('select');
+        for (var o = 0; o < f.options.length; o++) {
+          var opt = document.createElement('option');
+          opt.value = f.options[o];
+          opt.textContent = f.options[o];
+          ctrl.appendChild(opt);
+        }
+        ctrl.value = vals[f.id] || f.options[0];
+      } else {
+        ctrl = document.createElement('input');
+        ctrl.type = 'text';
+        ctrl.placeholder = f.placeholder || '';
+        ctrl.value = vals[f.id] || '';
+      }
+      ctrl.addEventListener('input', (function (fieldId) {
+        return function (ev) {
+          qrFieldValues[tpl.id][fieldId] = ev.target.value;
+          regeneratePreview();
+        };
+      })(f.id));
+      ctrl.addEventListener('change', (function (fieldId) {
+        return function (ev) {
+          qrFieldValues[tpl.id][fieldId] = ev.target.value;
+          regeneratePreview();
+        };
+      })(f.id));
+      wrap.appendChild(ctrl);
+      box.appendChild(wrap);
+    }
+  }
+
+  function getCurrentPayloadText() {
+    if (currentSym && currentSym.supportsDesignerQR) {
+      var tpl = getActiveQrTpl();
+      return tpl.build(qrFieldValues[tpl.id] || {});
+    }
+    return $('barcodeData').value;
+  }
+
+  // --- Color Controls ---
+  function updateColorControlsVisibility() {
+    var v = state.colorMode;
+    $('cmykControls').classList.toggle('hidden', v !== 'cmyk');
+    $('rgbControls').classList.toggle('hidden', v !== 'rgb' && v !== 'spot');
+    $('spotNameWrap').classList.toggle('hidden', v !== 'spot');
+  }
+
+  function getBarColorSpec() {
+    if (state.colorMode === 'k100') return { mode: 'k100' };
+    if (state.colorMode === 'registration') return { mode: 'registration' };
+    if (state.colorMode === 'cmyk') {
+      return {
+        mode: 'cmyk',
+        c: Number($('colC').value) || 0,
+        m: Number($('colM').value) || 0,
+        y: Number($('colY').value) || 0,
+        k: Number($('colK').value) || 0
+      };
+    }
+    if (state.colorMode === 'spot') {
+      return {
+        mode: 'spot',
+        hex: $('colHex').value || '#000000',
+        spotName: $('colSpotName').value || 'PANTONE Black C'
+      };
+    }
+    return { mode: 'rgb', hex: $('colHex').value || '#000000' };
+  }
+
+  function buildCurrentConfig(overrideText) {
+    var barColor = getBarColorSpec();
+    var textColor = $('optSepTextColor').checked
+      ? { mode: 'rgb', hex: $('optTextColorHex').value || '#000000' }
+      : barColor;
+
+    return {
+      bcid: currentSym.bcid,
+      symName: currentSym.name,
+      is2D: currentSym.is2D,
+      designerQR: !!currentSym.supportsDesignerQR,
+      extraOpts: currentSym.extraOpts || null,
+      text: overrideText !== undefined ? overrideText : getCurrentPayloadText(),
+      widthValue: parseFloat($('optWidth').value) || currentSym.defaultWidthMm,
+      unit: $('optUnit').value || 'mm',
+      magnification: parseFloat($('optMag').value) || 100,
+      barHeightMm: parseFloat($('optBarHeight').value) || currentSym.defaultHeightMm,
+      rotate: $('optRotate').value || 'N',
+      inkspread: parseFloat($('optInkspread').value) || 0,
+      paddingPt: parseFloat($('optPadding').value) || 0,
+      includeBackground: $('optIncludeBg').checked,
+      bgColor: { mode: 'rgb', hex: $('optBgColorHex').value || '#FFFFFF' },
+      showBorder: $('optShowBorder').checked,
+      borderWidth: parseFloat($('optBorderWidth').value) || 2,
+      borderPad: parseFloat($('optBorderPad').value) || 4,
+      borderColor: { mode: 'rgb', hex: $('optBorderColor').value || '#000000' },
+      includeText: $('optIncludeText').checked,
+      textMode: state.textMode,
+      textFont: $('optTextFont').value || 'OCR-B',
+      textSizePt: parseFloat($('optTextSize').value) || 10,
+      textAlign: $('optTextAlign').value || 'auto',
+      textYAlign: $('optTextYAlign').value || 'below',
+      textYOffset: parseFloat($('optTextYOffset').value) || 0,
+      textGaps: parseFloat($('optTextGaps').value) || 0,
+      altText: $('optAltText').value || '',
+      includeCheck: $('optIncludeCheck').checked,
+      guardwhitespace: $('optGuardWhitespace').checked,
+      barColor: barColor,
+      textColor: textColor,
+      eyeColor: { mode: 'rgb', hex: $('qrEyeColorHex').value || '#F24405' },
+      useEyeColor: $('qrUseEyeColor').checked,
+      qrDotStyle: state.qrDotStyle,
+      qrEyeStyle: state.qrEyeStyle,
+      qrLogo: state.qrLogo,
+      eclevel: $('qrEcLevel').value || 'M',
+      quietZone: parseInt($('qrQuietZone').value, 10),
+      placement: $('optPlacement').value || 'center',
+      overprintFill: $('optOverprint').checked,
+      createLayer: $('optCreateLayer').checked,
+      mergeCompound: $('optMergeCompound').checked
+    };
+  }
+
+  // --- Live Vector Generation & Telemetry ---
+  function regeneratePreview() {
+    if (!currentSym) return;
+    var holder = $('previewSvgHolder');
+    try {
+      var cfg = buildCurrentConfig();
+      var ir = PhoenixVectorEngine.generateVectorBarcode(cfg);
+      var svg = PhoenixVectorEngine.irToSVG(ir, { physicalSize: false });
+      currentIR = ir;
+      currentSvg = svg;
+
+      holder.innerHTML = svg;
+      $('statDims').textContent = ir.targetWidthMm + ' × ' + ir.targetHeightMm + ' mm';
+
+      var pathCount =
+        (ir.rects ? ir.rects.length : 0) +
+        (ir.compoundPolys ? ir.compoundPolys.length : 0) +
+        (ir.compoundEllipses ? ir.compoundEllipses.length : 0) +
+        (ir.bezierGroups ? ir.bezierGroups.length : 0) +
+        (ir.textOutlines ? ir.textOutlines.length : 0) +
+        (ir.logoOverlay ? ir.logoOverlay.shapes.length : 0);
+      $('statPaths').textContent = pathCount + ' tracés';
+
+      // Wide studio telemetry
+      var colSummary = state.colorMode === 'k100' ? 'CMJN K=100%' :
+                       state.colorMode === 'cmyk' ? ('C' + ir.barColor.c + ' M' + ir.barColor.m + ' J' + ir.barColor.y + ' N' + ir.barColor.k) :
+                       state.colorMode === 'spot' ? (ir.barColor.spotName || 'Spot') :
+                       state.colorMode === 'registration' ? 'Repérage 400%' :
+                       ('RVB ' + ir.barColor.hex);
+      $('teleColorVal').textContent = colSummary;
+      $('telePrepressVal').textContent = (ir.overprintFill ? 'Overprint ON' : 'Overprint OFF') + (cfg.inkspread > 0 ? (' • BWR ' + cfg.inkspread) : '');
+      $('telePointsVal').textContent = ir.targetWidthPt + ' × ' + ir.targetHeightPt + ' pt';
+
+      $('btnInsertIllustrator').disabled = false;
+    } catch (err) {
+      currentIR = null;
+      currentSvg = '';
+      var msg = (err && err.message) ? err.message.replace(/^bwipp\.[^:]+:\s*/i, '') : String(err);
+      holder.innerHTML = '<div class="preview-error"><strong>Format invalide pour ' + currentSym.name + '</strong><br/>' + msg + '</div>';
+      $('statPaths').textContent = 'Erreur';
+      $('btnInsertIllustrator').disabled = true;
+    }
+    if (state.activeTab === 'batch') renderBatchVisualGrid();
+    else updateBatchSummary();
+  }
+
+  // --- File Save & Export (SVG, EPS, High-DPI PNG) ---
+  function saveTextFile(content, filename, mime) {
+    if (state.inIllustrator) {
+      callHost('saveVectorFile', { content: content, filename: filename }, function (res) {
+        if (res && res.ok && !res.cancelled) {
+          showToast('Fichier vectoriel enregistré : ' + filename);
+        } else if (res && res.error) {
+          showToast(res.error, true);
+        }
+      });
+      return;
+    }
+    var blob = new Blob([content], { type: mime || 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+    showToast('Téléchargement : ' + filename);
+  }
+
+  function exportHighDpiPNG(ir) {
+    var dpi = parseInt($('optPngDpi').value, 10) || 300;
+    var pxW = Math.max(200, Math.min(4096, Math.round((ir.targetWidthMm / 25.4) * dpi)));
+    var pxH = Math.max(100, Math.min(4096, Math.round((ir.targetHeightMm / 25.4) * dpi)));
+    var svgStr = PhoenixVectorEngine.irToSVG(ir, { physicalSize: false })
+      .replace('<svg ', '<svg width="' + pxW + '" height="' + pxH + '" ');
+    var img = new Image();
+    var blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = pxW;
+      canvas.height = pxH;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, pxW, pxH);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (pngBlob) {
+        if (!pngBlob) { showToast('Erreur génération PNG.', true); return; }
+        var dlUrl = URL.createObjectURL(pngBlob);
+        var a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = 'phoenix-' + ir.bcid + '-' + dpi + 'dpi.png';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(dlUrl);
+        }, 120);
+        showToast('PNG ' + dpi + ' DPI (' + pxW + '×' + pxH + ' px) exporté !');
+      }, 'image/png');
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      showToast('Erreur rendu PNG.', true);
+    };
+    img.src = url;
+  }
+
+  function copyToClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast(successMsg);
+      }, function () {
+        fallbackCopy(text, successMsg);
+      });
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(successMsg);
+    } catch (e) {
+      showToast('Copie impossible dans cet environnement.', true);
+    }
+    document.body.removeChild(ta);
+  }
+
+  // --- Batch Helpers + Visual Grid Preview ---
+  function getBatchValues() {
+    if (state.batchMode === 'list') {
+      return $('batchListInput').value
+        .split(/\r?\n/)
+        .map(function (l) {
+          // Support CSV lines by taking first column cleanly
+          var firstCol = l.split(/[;,]/)[0] || '';
+          return firstCol.replace(/^"|"$/g, '').trim();
+        })
+        .filter(Boolean)
+        .slice(0, 100);
+    }
+    var prefix = $('batchPrefix').value || '';
+    var suffix = $('batchSuffix').value || '';
+    var start = parseInt($('batchStart').value, 10) || 1;
+    var count = Math.max(1, Math.min(100, parseInt($('batchCount').value, 10) || 1));
+    var step = Math.max(1, parseInt($('batchStep').value, 10) || 1);
+    var pad = Math.max(0, Math.min(16, parseInt($('batchPad').value, 10) || 0));
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var nStr = String(start + i * step);
+      while (nStr.length < pad) nStr = '0' + nStr;
+      out.push(prefix + nStr + suffix);
+    }
+    return out;
+  }
+
+  function updateBatchSummary() {
+    var vals = getBatchValues();
+    var cols = Math.max(1, parseInt($('batchCols').value, 10) || 3);
+    var rows = Math.ceil(vals.length / cols);
+    $('batchPreviewSummary').textContent =
+      'Prêt à générer ' + vals.length + ' codes vectoriels (' + (currentSym ? currentSym.name : '') + ') en grille ' + cols + ' × ' + rows + '.';
+  }
+
+  function renderBatchVisualGrid() {
+    updateBatchSummary();
+    var grid = $('batchPreviewGrid');
+    var vals = getBatchValues();
+    var cols = Math.max(1, Math.min(6, parseInt($('batchCols').value, 10) || 3));
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    grid.innerHTML = '';
+
+    var previewSlice = vals.slice(0, 12);
+    for (var i = 0; i < previewSlice.length; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'batch-mini-cell';
+      try {
+        var ir = PhoenixVectorEngine.generateVectorBarcode(buildCurrentConfig(previewSlice[i]));
+        var svg = PhoenixVectorEngine.irToSVG(ir, { physicalSize: false });
+        cell.innerHTML = svg + '<div class="batch-mini-label">' + previewSlice[i].replace(/</g, '&lt;') + '</div>';
+      } catch (e) {
+        cell.innerHTML = '<div class="batch-mini-label" style="color:#b91c1c;">Invalide: ' + previewSlice[i].replace(/</g, '&lt;') + '</div>';
+      }
+      grid.appendChild(cell);
+    }
+    if (vals.length > 12) {
+      var more = document.createElement('div');
+      more.className = 'batch-mini-label';
+      more.style.gridColumn = '1 / -1';
+      more.textContent = '+ ' + (vals.length - 12) + ' autres codes inclus dans l’export / insertion Illustrator';
+      grid.appendChild(more);
+    }
+  }
+
+  function buildBatchSVG(items, cols, gapXMm, gapYMm) {
+    var cellW = 0, cellH = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].targetWidthMm > cellW) cellW = items[i].targetWidthMm;
+      if (items[i].targetHeightMm > cellH) cellH = items[i].targetHeightMm;
+    }
+    var rows = Math.ceil(items.length / cols);
+    var pad = 6;
+    var totalW = pad * 2 + cols * cellW + (cols - 1) * gapXMm;
+    var totalH = pad * 2 + rows * cellH + (rows - 1) * gapYMm;
+    var lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + totalW.toFixed(2) + 'mm" height="' + totalH.toFixed(2) + 'mm" viewBox="0 0 ' + totalW.toFixed(2) + ' ' + totalH.toFixed(2) + '">'
+    ];
+    for (var idx = 0; idx < items.length; idx++) {
+      var it = items[idx];
+      var col = idx % cols;
+      var row = Math.floor(idx / cols);
+      var x = pad + col * (cellW + gapXMm) + (cellW - it.targetWidthMm) / 2;
+      var y = pad + row * (cellH + gapYMm) + (cellH - it.targetHeightMm) / 2;
+      var innerSvg = PhoenixVectorEngine.irToSVG(it, { physicalSize: false })
+        .replace(/^<\?xml[^>]*>\s*/i, '')
+        .replace(/<svg\s+xmlns="[^"]*"\s+viewBox="([^"]+)">/, '<svg x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + it.targetWidthMm + '" height="' + it.targetHeightMm + '" viewBox="$1">');
+      lines.push(innerSvg);
+    }
+    lines.push('</svg>');
+    return lines.join('\n');
+  }
+
+  // --- Logo Studio ---
+  function getLogoPayload() {
+    var colorMode = state.logoMode === 'white' ? 'custom' : state.logoMode;
+    var customColor = null;
+    if (state.logoMode === 'white') {
+      customColor = { mode: 'rgb', r: 255, g: 255, b: 255, hex: '#FFFFFF' };
+    } else if (state.logoMode === 'custom') {
+      var rgb = PhoenixVectorEngine.hexToRgb($('logoCustomHex').value || '#FF6A00');
+      customColor = { mode: 'rgb', r: rgb.r, g: rgb.g, b: rgb.b, hex: rgb.hex };
+    }
+    return PhoenixLogo.buildIllustratorVectorPayload({
+      widthMm: parseFloat($('logoWidthMm').value) || 60,
+      colorMode: colorMode,
+      customColor: customColor,
+      includeGuards: $('logoIncludeGuards').checked
+    });
+  }
+
+  function renderLogoStudio() {
+    var mode = state.logoMode === 'fire' ? 'color' : (state.logoMode === 'white' ? 'white' : 'mono');
+    var color = state.logoMode === 'custom' ? ($('logoCustomHex').value || '#FF6A00') : '#000000';
+    var svg = PhoenixLogo.buildSVG({
+      mode: mode,
+      color: color,
+      size: 260,
+      includeGuards: $('logoIncludeGuards').checked,
+      idSuffix: 'studio'
+    });
+    var stage = $('logoStudioStage');
+    stage.innerHTML = svg;
+    stage.classList.toggle('light-bg', state.logoMode === 'black');
+  }
+
+  // --- Bind Events ---
+  function bindEvents() {
+    $('headerLogoSlot').innerHTML = PhoenixLogo.buildSVG({ mode: 'color', size: 28, includeGuards: false, idSuffix: 'hdr' });
+
+    window.addEventListener('resize', syncAdaptiveLayout);
+
+    $('btnThemeToggle').addEventListener('click', function () {
+      document.body.classList.toggle('theme-light');
+      updateThemeToggleIcon();
+    });
+
+    $('btnLangToggle').addEventListener('click', function () {
+      state.lang = state.lang === 'fr' ? 'en' : 'fr';
+      applyLanguage();
+    });
+
+    $('btnDensityToggle').addEventListener('click', function () {
+      var order = ['auto', 'compact', 'comfort'];
+      state.density = order[(order.indexOf(state.density) + 1) % order.length];
+      document.body.classList.remove('density-compact', 'density-comfort');
+      if (state.density !== 'auto') document.body.classList.add('density-' + state.density);
+      showToast('Affichage : ' + (state.density === 'auto' ? 'Automatique' : state.density === 'compact' ? 'Compact' : 'Confort'));
+    });
+
+    // Zoom slider
+    $('previewZoom').addEventListener('input', function () {
+      var z = Number(this.value) || 100;
+      $('zoomReadout').textContent = z + '%';
+      $('previewSvgHolder').style.transform = 'scale(' + (z / 100) + ')';
+    });
+
+    // Main Tabs
+    var navTabs = document.querySelectorAll('.nav-tab');
+    for (var i = 0; i < navTabs.length; i++) {
+      navTabs[i].addEventListener('click', function () {
+        var tabId = this.getAttribute('data-tab');
+        state.activeTab = tabId;
+        for (var j = 0; j < navTabs.length; j++) navTabs[j].classList.remove('active');
+        this.classList.add('active');
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var k = 0; k < panels.length; k++) {
+          panels[k].classList.toggle('active', panels[k].id === 'tab-' + tabId);
+        }
+        syncAdaptiveLayout();
+        if (tabId === 'batch') renderBatchVisualGrid();
+        if (tabId === 'logo') renderLogoStudio();
+      });
+    }
+
+    // Presets & History
+    $('btnApplyPreset').addEventListener('click', function () {
+      applyPresetById($('presetSelect').value);
+    });
+    $('presetSelect').addEventListener('change', function () {
+      applyPresetById(this.value);
+    });
+
+    $('historyStrip').addEventListener('click', function (e) {
+      var chip = e.target.closest('.history-chip');
+      if (!chip) return;
+      var list = loadHistory();
+      var item = list[parseInt(chip.getAttribute('data-idx'), 10)];
+      if (!item) return;
+      selectSymbology(item.bcid, false);
+      if (currentSym && currentSym.supportsDesignerQR) {
+        activeQrTemplate = 'text';
+        renderQrTemplateStrip();
+        qrFieldValues.text = { text: item.text };
+        renderQrTemplateFields();
+      } else {
+        $('barcodeData').value = item.text;
+      }
+      regeneratePreview();
+    });
+
+    $('btnClearHistory').addEventListener('click', function () {
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+      renderHistory();
+    });
+
+    // Preview background toggles
+    var stageBtns = document.querySelectorAll('.stage-dot-btn');
+    for (var sb = 0; sb < stageBtns.length; sb++) {
+      stageBtns[sb].addEventListener('click', function () {
+        for (var x = 0; x < stageBtns.length; x++) stageBtns[x].classList.remove('active');
+        this.classList.add('active');
+        var st = $('previewStage');
+        st.classList.remove('checker', 'dark-stage');
+        var mode = this.getAttribute('data-stage');
+        if (mode !== 'white') st.classList.add(mode);
+      });
+    }
+
+    // Favorites / Categories / Search / Select
+    $('favStrip').addEventListener('click', function (e) {
+      var btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      selectSymbology(btn.getAttribute('data-bcid'), true);
+    });
+
+    $('catRow').addEventListener('click', function (e) {
+      var chip = e.target.closest('.cat-chip');
+      if (!chip) return;
+      activeCategory = chip.getAttribute('data-cat');
+      $('symSearch').value = '';
+      renderCategories();
+      populateSelect('');
+    });
+
+    $('symSearch').addEventListener('input', function () { populateSelect(this.value); });
+    $('symSelect').addEventListener('change', function () { selectSymbology(this.value, true); });
+
+    $('qrTplStrip').addEventListener('click', function (e) {
+      var chip = e.target.closest('.cat-chip');
+      if (!chip) return;
+      activeQrTemplate = chip.getAttribute('data-tpl');
+      renderQrTemplateStrip();
+      renderQrTemplateFields();
+      regeneratePreview();
+    });
+
+    $('btnLoadExample').addEventListener('click', function () {
+      if (!currentSym) return;
+      if (currentSym.supportsDesignerQR) {
+        delete qrFieldValues[activeQrTemplate];
+        renderQrTemplateFields();
+      } else {
+        $('barcodeData').value = currentSym.example;
+      }
+      regeneratePreview();
+    });
+
+    // Segmented groups
+    bindSegGroup('qrDotStyleGroup', function (v) { state.qrDotStyle = v; regeneratePreview(); });
+    bindSegGroup('qrEyeStyleGroup', function (v) { state.qrEyeStyle = v; regeneratePreview(); });
+    bindSegGroup('qrLogoGroup', function (v) {
+      state.qrLogo = v;
+      if (v !== 'none') $('qrEcLevel').value = 'H';
+      regeneratePreview();
+    });
+    bindSegGroup('textModeGroup', function (v) { state.textMode = v; regeneratePreview(); });
+    bindSegGroup('colorModeGroup', function (v) {
+      state.colorMode = v;
+      updateColorControlsVisibility();
+      regeneratePreview();
+    });
+    bindSegGroup('batchModeGroup', function (v) {
+      state.batchMode = v;
+      $('batchSeqWrap').classList.toggle('hidden', v !== 'sequence');
+      $('batchListWrap').classList.toggle('hidden', v !== 'list');
+      renderBatchVisualGrid();
+    });
+    bindSegGroup('logoColorGroup', function (v) {
+      state.logoMode = v;
+      $('logoCustomColorRow').classList.toggle('hidden', v !== 'custom');
+      renderLogoStudio();
+    });
+
+    // Color pickers & toggles
+    $('colPicker').addEventListener('input', function () { $('colHex').value = this.value.toUpperCase(); regeneratePreview(); });
+    $('colHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('colPicker').value = this.value; regeneratePreview(); });
+    $('qrEyeColorPicker').addEventListener('input', function () { $('qrEyeColorHex').value = this.value.toUpperCase(); regeneratePreview(); });
+    $('qrEyeColorHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('qrEyeColorPicker').value = this.value; regeneratePreview(); });
+    $('optBgColor').addEventListener('input', function () { $('optBgColorHex').value = this.value.toUpperCase(); regeneratePreview(); });
+    $('optBgColorHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('optBgColor').value = this.value; regeneratePreview(); });
+    $('optTextColorPicker').addEventListener('input', function () { $('optTextColorHex').value = this.value.toUpperCase(); regeneratePreview(); });
+    $('optTextColorHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('optTextColorPicker').value = this.value; regeneratePreview(); });
+    $('logoCustomPicker').addEventListener('input', function () { $('logoCustomHex').value = this.value.toUpperCase(); renderLogoStudio(); });
+    $('logoCustomHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('logoCustomPicker').value = this.value; renderLogoStudio(); });
+
+    $('qrUseEyeColor').addEventListener('change', function () { $('qrEyeColorRow').classList.toggle('hidden', !this.checked); regeneratePreview(); });
+    $('optIncludeBg').addEventListener('change', function () { $('bgColorRow').classList.toggle('hidden', !this.checked); regeneratePreview(); });
+    $('optShowBorder').addEventListener('change', function () { $('borderControls').classList.toggle('hidden', !this.checked); regeneratePreview(); });
+    $('optSepTextColor').addEventListener('change', function () { $('sepTextColorRow').classList.toggle('hidden', !this.checked); regeneratePreview(); });
+
+    var liveIds = [
+      'barcodeData', 'qrEcLevel', 'qrQuietZone', 'optWidth', 'optUnit', 'optMag',
+      'optRotate', 'optBarHeight', 'optInkspread', 'optPadding',
+      'optBorderWidth', 'optBorderPad', 'optBorderColor',
+      'optIncludeText', 'optTextFont', 'optTextSize', 'optTextAlign',
+      'optTextYAlign', 'optTextYOffset', 'optTextGaps', 'optAltText',
+      'optIncludeCheck', 'optGuardWhitespace', 'optOverprint',
+      'colC', 'colM', 'colY', 'colK'
+    ];
+    for (var li = 0; li < liveIds.length; li++) {
+      var el = $(liveIds[li]);
+      if (!el) continue;
+      el.addEventListener('input', regeneratePreview);
+      el.addEventListener('change', regeneratePreview);
+    }
+
+    // Batch listeners + CSV import
+    var batchIds = ['batchPrefix', 'batchSuffix', 'batchStart', 'batchCount', 'batchStep', 'batchPad', 'batchListInput', 'batchCols', 'batchGapX', 'batchGapY'];
+    for (var bi = 0; bi < batchIds.length; bi++) {
+      $(batchIds[bi]).addEventListener('input', renderBatchVisualGrid);
+    }
+
+    $('btnImportCsv').addEventListener('click', function () { $('csvFileInput').click(); });
+    $('csvFileInput').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        $('batchListInput').value = String(reader.result || '').trim();
+        renderBatchVisualGrid();
+        showToast('Fichier importé : ' + file.name);
+      };
+      reader.readAsText(file);
+    });
+
+    $('logoIncludeGuards').addEventListener('change', renderLogoStudio);
+
+    // --- PRIMARY ACTIONS ---
+    $('btnInsertIllustrator').addEventListener('click', function () {
+      if (!currentIR) return;
+      saveHistoryEntry(currentIR.bcid, currentIR.symName, currentIR.text);
+      if (!state.inIllustrator) {
+        showToast('Ouvrez Phoenix Code dans Illustrator (Fenêtre > Extensions) ou exportez en SVG/EPS !');
+        return;
+      }
+      callHost('insertBarcode', currentIR, function (res) {
+        if (res && res.ok) {
+          showToast('✦ Inséré en vectoriel : ' + res.name + ' (' + res.widthMm + ' × ' + res.heightMm + ' mm)');
+        } else {
+          showToast((res && res.error) || 'Erreur insertion Illustrator', true);
+        }
+      });
+    });
+
+    $('btnExportSvg').addEventListener('click', function () {
+      if (!currentIR) return;
+      saveHistoryEntry(currentIR.bcid, currentIR.symName, currentIR.text);
+      saveTextFile(PhoenixVectorEngine.irToSVG(currentIR, { physicalSize: true }), 'phoenix-' + currentIR.bcid + '.svg', 'image/svg+xml;charset=utf-8');
+    });
+
+    $('btnExportEps').addEventListener('click', function () {
+      if (!currentIR) return;
+      saveHistoryEntry(currentIR.bcid, currentIR.symName, currentIR.text);
+      saveTextFile(PhoenixVectorEngine.irToEPS(currentIR), 'phoenix-' + currentIR.bcid + '.eps', 'application/postscript;charset=utf-8');
+    });
+
+    $('btnExportPng').addEventListener('click', function () {
+      if (!currentIR) return;
+      saveHistoryEntry(currentIR.bcid, currentIR.symName, currentIR.text);
+      exportHighDpiPNG(currentIR);
+    });
+
+    $('btnCopySvg').addEventListener('click', function () {
+      if (!currentIR) return;
+      saveHistoryEntry(currentIR.bcid, currentIR.symName, currentIR.text);
+      copyToClipboard(PhoenixVectorEngine.irToSVG(currentIR, { physicalSize: true }), '📋 SVG vectoriel copié ! (Collez dans Illustrator)');
+    });
+
+    // Batch actions
+    $('btnInsertBatch').addEventListener('click', function () {
+      var vals = getBatchValues();
+      if (!vals.length) { showToast('Aucune valeur à générer.', true); return; }
+      var items = [];
+      try {
+        for (var i = 0; i < vals.length; i++) items.push(PhoenixVectorEngine.generateVectorBarcode(buildCurrentConfig(vals[i])));
+      } catch (err) {
+        showToast('Erreur lot : ' + err.message, true);
+        return;
+      }
+      var cols = Math.max(1, parseInt($('batchCols').value, 10) || 3);
+      var gapX = parseFloat($('batchGapX').value) || 8;
+      var gapY = parseFloat($('batchGapY').value) || 8;
+      if (!state.inIllustrator) {
+        showToast('Aperçu navigateur : utilisez « Exporter la Planche SVG » ou ouvrez dans Illustrator !');
+        return;
+      }
+      callHost('insertBatch', { items: items, cols: cols, gapXMm: gapX, gapYMm: gapY }, function (res) {
+        if (res && res.ok) showToast('✦ ' + res.inserted + ' codes vectoriels générés sur la grille !');
+        else showToast((res && res.error) || 'Erreur lot Illustrator', true);
+      });
+    });
+
+    $('btnExportBatchSvg').addEventListener('click', function () {
+      var vals = getBatchValues();
+      if (!vals.length) { showToast('Aucune valeur à générer.', true); return; }
+      var items = [];
+      try {
+        for (var i = 0; i < vals.length; i++) items.push(PhoenixVectorEngine.generateVectorBarcode(buildCurrentConfig(vals[i])));
+      } catch (err) {
+        showToast('Erreur lot : ' + err.message, true);
+        return;
+      }
+      var cols = Math.max(1, parseInt($('batchCols').value, 10) || 3);
+      var gapX = parseFloat($('batchGapX').value) || 8;
+      var gapY = parseFloat($('batchGapY').value) || 8;
+      saveTextFile(buildBatchSVG(items, cols, gapX, gapY), 'phoenix-lot-' + currentSym.bcid + '-' + items.length + '.svg', 'image/svg+xml;charset=utf-8');
+    });
+
+    // Logo actions
+    $('btnInsertPhoenixLogo').addEventListener('click', function () {
+      var payload = getLogoPayload();
+      if (!state.inIllustrator) {
+        showToast('Ouvrez Phoenix Code dans Illustrator pour insérer directement, ou téléchargez SVG/EPS !');
+        return;
+      }
+      callHost('insertPhoenixLogo', payload, function (res) {
+        if (res && res.ok) showToast('✦ Logo Phénix vectoriel inséré (' + res.shapes + ' tracés) !');
+        else showToast((res && res.error) || 'Erreur insertion logo', true);
+      });
+    });
+
+    $('btnDownloadLogoSvg').addEventListener('click', function () {
+      var mode = state.logoMode === 'fire' ? 'color' : (state.logoMode === 'white' ? 'white' : 'mono');
+      var color = state.logoMode === 'custom' ? ($('logoCustomHex').value || '#FF6A00') : '#000000';
+      var svg = PhoenixLogo.buildSVG({ mode: mode, color: color, size: 512, includeGuards: $('logoIncludeGuards').checked, idSuffix: 'dl' });
+      saveTextFile(svg, 'phoenix-code-logo-' + state.logoMode + '.svg', 'image/svg+xml;charset=utf-8');
+    });
+
+    $('btnDownloadLogoEps').addEventListener('click', function () {
+      var eps = PhoenixVectorEngine.logoToEPS(getLogoPayload());
+      saveTextFile(eps, 'phoenix-code-logo-' + state.logoMode + '.eps', 'application/postscript;charset=utf-8');
+    });
+
+    $('btnCopyLogoSvg').addEventListener('click', function () {
+      var mode = state.logoMode === 'fire' ? 'color' : (state.logoMode === 'white' ? 'white' : 'mono');
+      var color = state.logoMode === 'custom' ? ($('logoCustomHex').value || '#FF6A00') : '#000000';
+      var svg = PhoenixLogo.buildSVG({ mode: mode, color: color, size: 512, includeGuards: $('logoIncludeGuards').checked, idSuffix: 'cp' });
+      copyToClipboard(svg, '📋 Logo Phénix SVG vectoriel copié !');
+    });
+  }
+
+  // --- Bootstrap ---
+  function init() {
+    catalog = PhoenixSymbologies.buildCatalog();
+    $('symCountBadge').textContent = catalog.length + ' types';
+
+    initCEP();
+    renderPresets();
+    renderHistory();
+    renderCategories();
+    renderFavorites();
+    renderQrTemplateStrip();
+    bindEvents();
+
+    setSegActive('qrDotStyleGroup', 'rounded');
+    setSegActive('qrEyeStyleGroup', 'leaf');
+    setSegActive('qrLogoGroup', 'phoenix-fire');
+    $('qrEcLevel').value = 'H';
+    $('qrUseEyeColor').checked = true;
+    $('qrEyeColorRow').classList.remove('hidden');
+
+    populateSelect('');
+    selectSymbology('qrcode', true);
+    renderLogoStudio();
+    syncAdaptiveLayout();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

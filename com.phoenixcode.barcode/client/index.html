@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phoenix Code v1.1 — Studio Vectoriel Codes-Barres &amp; QR</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand-lockup">
+        <div class="brand-logo-wrap" id="headerLogoSlot" title="Phoenix Code — Logo Phénix Code-Barres Vectoriel"></div>
+        <div class="brand-titles">
+          <div class="brand-name-row">
+            <span class="brand-name">PHOENIX CODE</span>
+            <span class="vector-tag">VECTOR</span>
+          </div>
+          <div class="brand-sub" data-i18n="subtitle">Barcode &amp; QR Studio • 111 Types</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="host-pill" id="hostPill" title="Statut de connexion Adobe Illustrator">
+          <span class="host-dot"></span>
+          <span id="hostStatusLabel">Aperçu</span>
+        </div>
+        <button type="button" class="icon-btn" id="btnDensityToggle" title="Densité d’affichage (Auto / Compact / Confort)">⊞</button>
+        <button type="button" class="icon-btn" id="btnLangToggle" title="Changer de langue (FR / EN)">FR</button>
+        <button type="button" class="icon-btn" id="btnThemeToggle" title="Basculer thème Sombre / Clair">☀</button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="generator" role="tab" data-i18n="tabGen">▌ Générateur</button>
+      <button type="button" class="nav-tab" data-tab="batch" role="tab" data-i18n="tabBatch">▦ Lot / Série</button>
+      <button type="button" class="nav-tab" data-tab="logo" role="tab" data-i18n="tabLogo">✦ Logo Phénix</button>
+    </nav>
+
+    <!-- ADAPTIVE WORKSPACE -->
+    <main class="workspace">
+      <!-- ==================== TAB 1: GENERATOR ==================== -->
+      <section class="tab-panel active" id="tab-generator">
+        <div class="split-layout">
+          <!-- LEFT COLUMN (Stage + Wide Telemetry + Adaptive Action Dock Slot) -->
+          <div class="stage-col scroll-col" id="genStageCol">
+            <div class="preview-card">
+              <div class="preview-stage" id="previewStage">
+                <div class="preview-svg-holder" id="previewSvgHolder"></div>
+              </div>
+              <div class="preview-meta">
+                <div class="preview-stats">
+                  <span class="stat-chip" id="statSym">QR Code</span>
+                  <span class="stat-chip" id="statDims">35 × 35 mm</span>
+                  <span id="statPaths">0 tracés</span>
+                </div>
+                <div class="preview-tools-right">
+                  <label class="zoom-wrap" title="Zoom de l’aperçu">
+                    <span id="zoomReadout">100%</span>
+                    <input type="range" id="previewZoom" min="50" max="250" step="10" value="100" />
+                  </label>
+                  <div class="stage-toggles" title="Fond de prévisualisation">
+                    <button type="button" class="stage-dot-btn white active" data-stage="white" title="Fond blanc"></button>
+                    <button type="button" class="stage-dot-btn checker" data-stage="checker" title="Damier transparent"></button>
+                    <button type="button" class="stage-dot-btn dark" data-stage="dark-stage" title="Fond sombre"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wide-screen Vector Telemetry Strip -->
+            <div class="wide-telemetry">
+              <div class="tele-box">
+                <div class="tele-lbl" data-i18n="teleColor">Colorimétrie</div>
+                <div class="tele-val" id="teleColorVal">CMJN K=100%</div>
+              </div>
+              <div class="tele-box">
+                <div class="tele-lbl" data-i18n="telePrepress">Prépresse</div>
+                <div class="tele-val" id="telePrepressVal">Surimpression ON</div>
+              </div>
+              <div class="tele-box">
+                <div class="tele-lbl" data-i18n="telePoints">Format (pt)</div>
+                <div class="tele-val" id="telePointsVal">99.2 × 99.2 pt</div>
+              </div>
+            </div>
+
+            <!-- Wide-screen Action Dock anchor (populated automatically on >= 760px) -->
+            <div id="wideDockAnchor"></div>
+          </div>
+
+          <!-- RIGHT COLUMN (All Controls) -->
+          <div class="controls-col scroll-col">
+            <!-- 1-Click Packaging & GS1 Presets + History -->
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title" data-i18n="presetsTitle">Préréglages Pro &amp; GS1</span>
+                <button type="button" class="link-btn hidden" id="btnClearHistory" data-i18n="clearHist">Effacer historique</button>
+              </div>
+              <div class="preset-row">
+                <select id="presetSelect" aria-label="Préréglage rapide"></select>
+                <button type="button" class="btn-secondary" id="btnApplyPreset" data-i18n="applyBtn">Appliquer</button>
+              </div>
+              <div class="history-strip hidden" id="historyStrip" title="Codes récents — cliquez pour recharger"></div>
+            </div>
+
+            <!-- Symbology Selector -->
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title" data-i18n="symTitle">Type de code</span>
+                <span class="count-badge" id="symCountBadge">111 types</span>
+              </div>
+
+              <div class="fav-strip" id="favStrip"></div>
+              <div class="cat-row" id="catRow"></div>
+
+              <div class="search-select-row">
+                <input type="text" id="symSearch" placeholder="Rechercher parmi 111 symbologies (EAN, QR, GS1, Aztec, Pharma...)" autocomplete="off" />
+                <select id="symSelect" aria-label="Sélectionner la symbologie"></select>
+              </div>
+              <div class="hint-text" id="symDesc"></div>
+            </div>
+
+            <!-- Data & Content Input -->
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title" data-i18n="dataTitle">Données à encoder</span>
+                <button type="button" class="link-btn" id="btnLoadExample" data-i18n="exampleBtn">↻ Charger un exemple</button>
+              </div>
+
+              <div id="qrBuilderWrap">
+                <div class="qr-tpl-strip" id="qrTplStrip"></div>
+                <div class="qr-tpl-fields" id="qrTplFields"></div>
+              </div>
+
+              <div id="rawDataWrap">
+                <textarea id="barcodeData" class="mono-input" rows="2" placeholder="Saisissez le code ou le texte à encoder..."></textarea>
+              </div>
+              <div class="hint-text" id="dataHint"></div>
+            </div>
+
+            <!-- Designer QR Studio Accordion -->
+            <details class="studio-acc" id="accQrStyle" open>
+              <summary data-i18n="accQr">✦ Style QR Vectoriel &amp; Logo</summary>
+              <div class="acc-body">
+                <div>
+                  <div class="field-label"><span data-i18n="qrModules">Forme des modules</span></div>
+                  <div class="seg-group" id="qrDotStyleGroup">
+                    <button type="button" class="seg-btn active" data-val="square">Carré</button>
+                    <button type="button" class="seg-btn" data-val="rounded">Arrondi</button>
+                    <button type="button" class="seg-btn" data-val="dots">Points</button>
+                    <button type="button" class="seg-btn" data-val="diamond">Losange</button>
+                    <button type="button" class="seg-btn" data-val="vertical">Barres Phénix</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-label"><span data-i18n="qrEyes">Style des repères (Yeux)</span></div>
+                  <div class="seg-group" id="qrEyeStyleGroup">
+                    <button type="button" class="seg-btn active" data-val="square">Carré</button>
+                    <button type="button" class="seg-btn" data-val="rounded">Arrondi</button>
+                    <button type="button" class="seg-btn" data-val="circle">Cercle</button>
+                    <button type="button" class="seg-btn" data-val="leaf">Aile Phénix</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-label"><span data-i18n="qrCenterLogo">Logo central vectoriel</span></div>
+                  <div class="seg-group" id="qrLogoGroup">
+                    <button type="button" class="seg-btn active" data-val="none">Aucun</button>
+                    <button type="button" class="seg-btn" data-val="phoenix-fire">✦ Phénix Feu</button>
+                    <button type="button" class="seg-btn" data-val="phoenix-mono">Phénix Mono</button>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <div class="field-label"><span data-i18n="qrEc">Correction d’erreur</span></div>
+                    <select id="qrEcLevel">
+                      <option value="L">L — 7% (Compact)</option>
+                      <option value="M" selected>M — 15% (Standard)</option>
+                      <option value="Q">Q — 25% (Haute)</option>
+                      <option value="H">H — 30% (Logo / Print)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="field-label"><span data-i18n="qrQz">Marge calme (modules)</span></div>
+                    <input type="number" id="qrQuietZone" min="0" max="8" step="1" value="2" />
+                  </div>
+                </div>
+
+                <label class="check-row">
+                  <span data-i18n="qrEyeAccent">Couleur d’accent distincte pour les repères</span>
+                  <input type="checkbox" id="qrUseEyeColor" />
+                </label>
+                <div class="color-picker-row hidden" id="qrEyeColorRow">
+                  <input type="color" id="qrEyeColorPicker" value="#F24405" />
+                  <input type="text" id="qrEyeColorHex" class="mono-input" value="#F24405" />
+                </div>
+              </div>
+            </details>
+
+            <!-- Dimensions, Magnification, BWR & Frame Accordion -->
+            <details class="studio-acc" id="accDimensions">
+              <summary data-i18n="accDims">📐 Dimensions, Échelle, BWR &amp; Cadre</summary>
+              <div class="acc-body">
+                <div class="grid-4">
+                  <div>
+                    <div class="field-label"><span>Largeur</span></div>
+                    <input type="number" id="optWidth" min="5" max="1000" step="0.5" value="35" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Unité</span></div>
+                    <select id="optUnit">
+                      <option value="mm" selected>mm</option>
+                      <option value="cm">cm</option>
+                      <option value="pt">pt</option>
+                      <option value="in">in</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="field-label" title="Facteur de grossissement GS1 (80% à 200%)"><span>Échelle %</span></div>
+                    <input type="number" id="optMag" min="25" max="400" step="5" value="100" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Rotation</span></div>
+                    <select id="optRotate">
+                      <option value="N" selected>0°</option>
+                      <option value="R">90° ↻</option>
+                      <option value="I">180°</option>
+                      <option value="L">270° ↺</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-2" id="rowBarHeight">
+                  <div>
+                    <div class="field-label"><span>Hauteur barres (mm)</span></div>
+                    <input type="number" id="optBarHeight" min="4" max="120" step="0.5" value="22" />
+                  </div>
+                  <div>
+                    <div class="field-label" title="Bar Width Reduction — compensation d’engraissement d’encre en imprimerie">
+                      <span>Réduction BWR (pt)</span>
+                    </div>
+                    <input type="number" id="optInkspread" min="0" max="1" step="0.02" value="0" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <div class="field-label"><span>Marge externe (pt)</span></div>
+                    <input type="number" id="optPadding" min="0" max="40" step="1" value="0" />
+                  </div>
+                  <div style="display:flex;align-items:flex-end;padding-bottom:4px;">
+                    <label class="check-row" style="width:100%;">
+                      <span>Fond opaque</span>
+                      <input type="checkbox" id="optIncludeBg" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="color-picker-row hidden" id="bgColorRow">
+                  <span class="field-label" style="margin:0;white-space:nowrap;">Fond :</span>
+                  <input type="color" id="optBgColor" value="#FFFFFF" />
+                  <input type="text" id="optBgColorHex" class="mono-input" value="#FFFFFF" />
+                </div>
+
+                <!-- Optional Vector Border / Frame -->
+                <div id="borderSection">
+                  <label class="check-row">
+                    <span>Cadre / Bordure vectorielle (ex: ITF-14 / Étiquette)</span>
+                    <input type="checkbox" id="optShowBorder" />
+                  </label>
+                  <div class="grid-3 hidden" id="borderControls" style="margin-top:6px;">
+                    <div>
+                      <div class="field-label"><span>Épaisseur (pt)</span></div>
+                      <input type="number" id="optBorderWidth" min="1" max="15" step="0.5" value="2" />
+                    </div>
+                    <div>
+                      <div class="field-label"><span>Marge cadre</span></div>
+                      <input type="number" id="optBorderPad" min="0" max="30" step="1" value="4" />
+                    </div>
+                    <div>
+                      <div class="field-label"><span>Couleur</span></div>
+                      <input type="color" id="optBorderColor" value="#000000" style="width:100%;" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Text & Typography Accordion -->
+            <details class="studio-acc" id="accTypography">
+              <summary data-i18n="accTypo">Aa Texte Lisible &amp; Vectorisation</summary>
+              <div class="acc-body">
+                <label class="check-row">
+                  <span>Afficher le texte sous le code-barres</span>
+                  <input type="checkbox" id="optIncludeText" checked />
+                </label>
+
+                <div>
+                  <div class="field-label"><span>Rendu du texte dans Illustrator</span></div>
+                  <div class="seg-group" id="textModeGroup">
+                    <button type="button" class="seg-btn active" data-val="outlines">Vectorisé (Tracés)</button>
+                    <button type="button" class="seg-btn" data-val="live">Texte modifiable</button>
+                  </div>
+                </div>
+
+                <div class="grid-3">
+                  <div>
+                    <div class="field-label"><span>Police</span></div>
+                    <select id="optTextFont">
+                      <option value="OCR-B" selected>OCR-B</option>
+                      <option value="OCR-A">OCR-A</option>
+                      <option value="Helvetica">Helvetica</option>
+                      <option value="Courier">Courier</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Taille (pt)</span></div>
+                    <input type="number" id="optTextSize" min="5" max="24" step="1" value="10" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Alignement</span></div>
+                    <select id="optTextAlign">
+                      <option value="auto" selected>Auto (Norme)</option>
+                      <option value="center">Centré</option>
+                      <option value="left">Gauche</option>
+                      <option value="right">Droite</option>
+                      <option value="justify">Justifié</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-3">
+                  <div>
+                    <div class="field-label"><span>Position Y</span></div>
+                    <select id="optTextYAlign">
+                      <option value="below" selected>Dessous</option>
+                      <option value="above">Dessus</option>
+                      <option value="center">Centré</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Décalage Y</span></div>
+                    <input type="number" id="optTextYOffset" min="-20" max="20" step="1" value="0" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Approche</span></div>
+                    <input type="number" id="optTextGaps" min="0" max="10" step="0.5" value="0" />
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-label"><span>Texte alternatif personnalisé (optionnel)</span></div>
+                  <input type="text" id="optAltText" placeholder="Laisser vide pour le texte encodé" />
+                </div>
+
+                <label class="check-row">
+                  <span>Couleur du texte indépendante</span>
+                  <input type="checkbox" id="optSepTextColor" />
+                </label>
+                <div class="color-picker-row hidden" id="sepTextColorRow">
+                  <input type="color" id="optTextColorPicker" value="#000000" />
+                  <input type="text" id="optTextColorHex" class="mono-input" value="#000000" />
+                </div>
+
+                <div class="grid-2">
+                  <label class="check-row">
+                    <span>Clé auto (Check)</span>
+                    <input type="checkbox" id="optIncludeCheck" />
+                  </label>
+                  <label class="check-row">
+                    <span>Repères marge (&gt;)</span>
+                    <input type="checkbox" id="optGuardWhitespace" />
+                  </label>
+                </div>
+              </div>
+            </details>
+
+            <!-- Color & Adobe Illustrator Prepress Output -->
+            <details class="studio-acc" id="accColors">
+              <summary data-i18n="accColors">🎨 Couleurs Pro Print &amp; Prépresse</summary>
+              <div class="acc-body">
+                <div>
+                  <div class="field-label"><span>Mode colorimétrique vectoriel</span></div>
+                  <div class="seg-group" id="colorModeGroup">
+                    <button type="button" class="seg-btn active" data-val="k100">Noir 100% K</button>
+                    <button type="button" class="seg-btn" data-val="cmyk">CMJN</button>
+                    <button type="button" class="seg-btn" data-val="rgb">RVB</button>
+                    <button type="button" class="seg-btn" data-val="spot">Ton Direct</button>
+                    <button type="button" class="seg-btn" data-val="registration">Repérage</button>
+                  </div>
+                </div>
+
+                <div class="cmyk-grid hidden" id="cmykControls">
+                  <div class="cmyk-cell">
+                    <label class="cmyk-c">C %</label>
+                    <input type="number" id="colC" min="0" max="100" value="0" />
+                  </div>
+                  <div class="cmyk-cell">
+                    <label class="cmyk-m">M %</label>
+                    <input type="number" id="colM" min="0" max="100" value="0" />
+                  </div>
+                  <div class="cmyk-cell">
+                    <label class="cmyk-y">J %</label>
+                    <input type="number" id="colY" min="0" max="100" value="0" />
+                  </div>
+                  <div class="cmyk-cell">
+                    <label class="cmyk-k">N %</label>
+                    <input type="number" id="colK" min="0" max="100" value="100" />
+                  </div>
+                </div>
+
+                <div class="color-picker-row hidden" id="rgbControls">
+                  <input type="color" id="colPicker" value="#000000" />
+                  <input type="text" id="colHex" class="mono-input" value="#000000" />
+                </div>
+
+                <div class="hidden" id="spotNameWrap">
+                  <div class="field-label"><span>Nom du ton direct (Nuancier Illustrator)</span></div>
+                  <input type="text" id="colSpotName" value="PANTONE Black C" />
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <div class="field-label"><span>Placement Illustrator</span></div>
+                    <select id="optPlacement">
+                      <option value="center" selected>Centre du plan</option>
+                      <option value="selection">Centrer sur sélection</option>
+                      <option value="fitSelection">Adapter à la sélection</option>
+                      <option value="origin">Coin supérieur gauche</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Résolution export PNG</span></div>
+                    <select id="optPngDpi">
+                      <option value="300" selected>300 DPI (Print)</option>
+                      <option value="600">600 DPI (Ultra HD)</option>
+                      <option value="150">150 DPI (Web/Maquette)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label class="check-row" title="Active fillOverprint dans Illustrator pour éviter les filets blancs au repérage d’imprimerie">
+                  <span>Surimpression du fond (Overprint Prépresse)</span>
+                  <input type="checkbox" id="optOverprint" checked />
+                </label>
+
+                <div class="grid-2">
+                  <label class="check-row">
+                    <span>Calque « Phoenix Code »</span>
+                    <input type="checkbox" id="optCreateLayer" checked />
+                  </label>
+                  <label class="check-row" title="Unifie les barres en un seul CompoundPathItem Illustrator">
+                    <span>Tracé transparent</span>
+                    <input type="checkbox" id="optMergeCompound" />
+                  </label>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: BATCH / SERIES ==================== -->
+      <section class="tab-panel" id="tab-batch">
+        <div class="split-layout">
+          <div class="stage-col scroll-col">
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">Aperçu de la Planche Vectorielle</span>
+                <span class="count-badge" id="batchSymLabel">QR Code</span>
+              </div>
+              <div class="batch-preview-stage" id="batchPreviewGrid"></div>
+              <div class="hint-text" id="batchPreviewSummary">Prêt à générer 9 codes vectoriels (grille 3 × 3).</div>
+              <button type="button" class="btn-primary" id="btnInsertBatch">✦ Insérer la Grille Vectorielle dans Illustrator</button>
+              <button type="button" class="btn-secondary" id="btnExportBatchSvg">⬇ Exporter la Planche Complète en SVG Vectoriel</button>
+            </div>
+          </div>
+
+          <div class="controls-col scroll-col">
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">Source des Données du Lot</span>
+              </div>
+              <div class="hint-text">
+                Utilise la symbologie, les dimensions, le style QR et les couleurs prépresse configurés dans l’onglet Générateur.
+              </div>
+
+              <div class="seg-group" id="batchModeGroup">
+                <button type="button" class="seg-btn active" data-val="sequence">Séquence numérique</button>
+                <button type="button" class="seg-btn" data-val="list">Liste / Import CSV</button>
+              </div>
+
+              <!-- Sequence Mode -->
+              <div id="batchSeqWrap" style="display:flex;flex-direction:column;gap:8px;">
+                <div class="grid-2">
+                  <div>
+                    <div class="field-label"><span>Préfixe</span></div>
+                    <input type="text" id="batchPrefix" class="mono-input" value="PHX-" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Suffixe</span></div>
+                    <input type="text" id="batchSuffix" class="mono-input" value="" placeholder="(optionnel)" />
+                  </div>
+                </div>
+                <div class="grid-4">
+                  <div>
+                    <div class="field-label"><span>Début</span></div>
+                    <input type="number" id="batchStart" value="1" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Quantité</span></div>
+                    <input type="number" id="batchCount" min="1" max="100" value="6" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Pas</span></div>
+                    <input type="number" id="batchStep" min="1" value="1" />
+                  </div>
+                  <div>
+                    <div class="field-label"><span>Zéros</span></div>
+                    <input type="number" id="batchPad" min="0" max="12" value="4" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- List / CSV Mode -->
+              <div id="batchListWrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                <div class="csv-drop-row">
+                  <span class="hint-text" style="color:var(--text-primary);">Importer un fichier <strong>.CSV</strong> ou <strong>.TXT</strong></span>
+                  <button type="button" class="btn-secondary" id="btnImportCsv">📂 Parcourir…</button>
+                  <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Valeurs (1 par ligne ou 1re colonne CSV, max 100)</span></div>
+                  <textarea id="batchListInput" rows="6" class="mono-input">PHX-2026-001
+PHX-2026-002
+PHX-2026-003
+PHX-2026-004
+PHX-2026-005
+PHX-2026-006</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">Mise en page Grille Illustrator</span>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <div class="field-label"><span>Colonnes</span></div>
+                  <input type="number" id="batchCols" min="1" max="12" value="3" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Espace X (mm)</span></div>
+                  <input type="number" id="batchGapX" min="0" max="100" value="8" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Espace Y (mm)</span></div>
+                  <input type="number" id="batchGapY" min="0" max="100" value="8" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PHOENIX BARCODE LOGO ==================== -->
+      <section class="tab-panel" id="tab-logo">
+        <div class="split-layout">
+          <div class="stage-col scroll-col">
+            <div class="logo-stage" id="logoStudioStage"></div>
+          </div>
+
+          <div class="controls-col scroll-col">
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">Logo Phénix Code-Barres Vectoriel</span>
+                <span class="count-badge">113 tracés</span>
+              </div>
+              <div class="hint-text">
+                Emblème officiel <strong>Phoenix Code</strong> sculpté à 100% en barres verticales vectorielles (tracé transparent éditable dans Adobe Illustrator).
+              </div>
+
+              <div>
+                <div class="field-label"><span>Style colorimétrique</span></div>
+                <div class="seg-group" id="logoColorGroup">
+                  <button type="button" class="seg-btn active" data-val="fire">✦ Dégradé Feu</button>
+                  <button type="button" class="seg-btn" data-val="black">Noir 100% K</button>
+                  <button type="button" class="seg-btn" data-val="white">Blanc</button>
+                  <button type="button" class="seg-btn" data-val="custom">Personnalisé</button>
+                </div>
+              </div>
+
+              <div class="color-picker-row hidden" id="logoCustomColorRow">
+                <input type="color" id="logoCustomPicker" value="#FF6A00" />
+                <input type="text" id="logoCustomHex" class="mono-input" value="#FF6A00" />
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <div class="field-label"><span>Largeur insertion (mm)</span></div>
+                  <input type="number" id="logoWidthMm" min="10" max="500" value="60" />
+                </div>
+                <div style="display:flex;align-items:flex-end;padding-bottom:4px;">
+                  <label class="check-row" style="width:100%;">
+                    <span>Barres de garde</span>
+                    <input type="checkbox" id="logoIncludeGuards" checked />
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" class="btn-primary" id="btnInsertPhoenixLogo">✦ Insérer le Logo Phénix en Vectoriel dans Illustrator</button>
+              <div class="grid-3">
+                <button type="button" class="btn-secondary" id="btnDownloadLogoSvg">⬇ SVG</button>
+                <button type="button" class="btn-secondary" id="btnDownloadLogoEps">⬇ EPS CMJN</button>
+                <button type="button" class="btn-secondary" id="btnCopyLogoSvg">📋 Copier</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ADAPTIVE ACTION DOCK (Bottom sticky on < 760px, moves into Left Column on >= 760px!) -->
+    <footer class="action-dock" id="generatorDock">
+      <button type="button" class="btn-primary" id="btnInsertIllustrator" data-i18n="insertBtn">
+        ✦ Insérer en Vectoriel dans Illustrator
+      </button>
+      <div class="export-row">
+        <button type="button" class="btn-secondary" id="btnExportSvg" title="Exporter en SVG 100% vectoriel">⬇ SVG</button>
+        <button type="button" class="btn-secondary" id="btnExportEps" title="Exporter en EPS PostScript CMJN/RVB vectoriel">⬇ EPS</button>
+        <button type="button" class="btn-secondary" id="btnExportPng" title="Exporter en PNG Haute Définition (300/600 DPI)">⬇ PNG</button>
+        <button type="button" class="btn-secondary" id="btnCopySvg" title="Copier le code SVG vectoriel (collable dans Illustrator)">📋 Copier</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts (100% Offline, zero CDN dependencies) -->
+  <script src="./js/CSInterface.js"></script>
+  <script src="./js/bwip-js-min.js"></script>
+  <script src="./js/phoenix-logo.js"></script>
+  <script src="./js/symbologies.js"></script>
+  <script src="./js/vector-engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
