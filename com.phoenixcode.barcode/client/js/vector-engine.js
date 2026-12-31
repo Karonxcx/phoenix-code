@@ -1016,7 +1016,7 @@
 
     var out = [
       '%!PS-Adobe-3.0 EPSF-3.0',
-      '%%Creator: Phoenix Code — Vector Barcode & QR Studio for Adobe Illustrator',
+      '%%Creator: Phoenix Code v1.2.0 by AMRANI Hani (@Karonxcx) — Vector Barcode & QR Studio',
       '%%Title: ' + ir.symName + ' - ' + ir.text.replace(/[\r\n]/g, ' ').slice(0, 60),
       '%%BoundingBox: 0 0 ' + Math.ceil(W) + ' ' + Math.ceil(H),
       '%%HiResBoundingBox: 0.000 0.000 ' + W.toFixed(3) + ' ' + H.toFixed(3),

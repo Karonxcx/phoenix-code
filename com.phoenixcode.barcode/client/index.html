@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phoenix Code v1.1 — Studio Vectoriel Codes-Barres &amp; QR</title>
+  <title>Phoenix Code v1.2 — Studio Vectoriel Codes-Barres &amp; QR</title>
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
     <!-- HEADER -->
     <header class="app-header">
-      <div class="brand-lockup">
-        <div class="brand-logo-wrap" id="headerLogoSlot" title="Phoenix Code — Logo Phénix Code-Barres Vectoriel"></div>
+      <div class="brand-lockup" id="brandLockupBtn" title="À propos de Phoenix Code — AMRANI Hani">
+        <div class="brand-logo-wrap" id="headerLogoSlot"></div>
         <div class="brand-titles">
           <div class="brand-name-row">
             <span class="brand-name">PHOENIX CODE</span>
@@ -28,6 +28,7 @@
         <button type="button" class="icon-btn" id="btnDensityToggle" title="Densité d’affichage (Auto / Compact / Confort)">⊞</button>
         <button type="button" class="icon-btn" id="btnLangToggle" title="Changer de langue (FR / EN)">FR</button>
         <button type="button" class="icon-btn" id="btnThemeToggle" title="Basculer thème Sombre / Clair">☀</button>
+        <button type="button" class="icon-btn about-btn" id="btnOpenAbout" title="À propos de Phoenix Code (AMRANI Hani)">ⓘ</button>
       </div>
     </header>
 
@@ -56,15 +57,22 @@
                   <span id="statPaths">0 tracés</span>
                 </div>
                 <div class="preview-tools-right">
-                  <label class="zoom-wrap" title="Zoom de l’aperçu">
-                    <span id="zoomReadout">100%</span>
+                  <div class="zoom-wrap" title="Zoom de l’aperçu (cliquez sur le % pour réinitialiser)">
+                    <button type="button" class="zoom-reset-btn" id="btnZoomReset">100%</button>
                     <input type="range" id="previewZoom" min="50" max="250" step="10" value="100" />
-                  </label>
+                  </div>
                   <div class="stage-toggles" title="Fond de prévisualisation">
                     <button type="button" class="stage-dot-btn white active" data-stage="white" title="Fond blanc"></button>
                     <button type="button" class="stage-dot-btn checker" data-stage="checker" title="Damier transparent"></button>
                     <button type="button" class="stage-dot-btn dark" data-stage="dark-stage" title="Fond sombre"></button>
                   </div>
+                </div>
+              </div>
+              <div class="preview-toolbar">
+                <span class="contrast-pill good" id="contrastPill" title="Ratio de contraste ISO/WCAG entre barres et fond">✓ Contraste 21:1</span>
+                <div class="mini-tool-row">
+                  <button type="button" class="mini-tool-btn" id="btnInvertColors" title="Inverser couleur des barres et du fond">⇄ Inverser</button>
+                  <button type="button" class="mini-tool-btn" id="btnResetAll" title="Réinitialiser les paramètres par défaut">↺ Reset</button>
                 </div>
               </div>
             </div>
@@ -91,15 +99,25 @@
 
           <!-- RIGHT COLUMN (All Controls) -->
           <div class="controls-col scroll-col">
-            <!-- 1-Click Packaging & GS1 Presets + History -->
+            <!-- 1-Click Packaging & GS1 Presets + Custom Presets + History -->
             <div class="card">
               <div class="section-header">
                 <span class="section-title" data-i18n="presetsTitle">Préréglages Pro &amp; GS1</span>
-                <button type="button" class="link-btn hidden" id="btnClearHistory" data-i18n="clearHist">Effacer historique</button>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" class="link-btn" id="btnToggleSavePreset" data-i18n="savePresetBtn">+ Enregistrer</button>
+                  <button type="button" class="link-btn hidden" id="btnClearHistory" data-i18n="clearHist">Effacer historique</button>
+                </div>
               </div>
               <div class="preset-row">
                 <select id="presetSelect" aria-label="Préréglage rapide"></select>
-                <button type="button" class="btn-secondary" id="btnApplyPreset" data-i18n="applyBtn">Appliquer</button>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn-secondary" id="btnApplyPreset" data-i18n="applyBtn">Appliquer</button>
+                  <button type="button" class="btn-secondary hidden" id="btnDeleteCustomPreset" title="Supprimer ce préréglage personnalisé">✕</button>
+                </div>
+              </div>
+              <div class="preset-save-row hidden" id="savePresetBar">
+                <input type="text" id="customPresetName" placeholder="Nom du préréglage (ex: Étiquette Produit)" />
+                <button type="button" class="btn-secondary" id="btnConfirmSavePreset">✓ Sauver</button>
               </div>
               <div class="history-strip hidden" id="historyStrip" title="Codes récents — cliquez pour recharger"></div>
             </div>
@@ -630,12 +648,87 @@ PHX-2026-006</textarea>
         ✦ Insérer en Vectoriel dans Illustrator
       </button>
       <div class="export-row">
-        <button type="button" class="btn-secondary" id="btnExportSvg" title="Exporter en SVG 100% vectoriel">⬇ SVG</button>
+        <button type="button" class="btn-secondary" id="btnExportSvg" title="Exporter en SVG 100% vectoriel (Ctrl+S)">⬇ SVG</button>
         <button type="button" class="btn-secondary" id="btnExportEps" title="Exporter en EPS PostScript CMJN/RVB vectoriel">⬇ EPS</button>
-        <button type="button" class="btn-secondary" id="btnExportPng" title="Exporter en PNG Haute Définition (300/600 DPI)">⬇ PNG</button>
-        <button type="button" class="btn-secondary" id="btnCopySvg" title="Copier le code SVG vectoriel (collable dans Illustrator)">📋 Copier</button>
+        <button type="button" class="btn-secondary" id="btnExportPng" title="Exporter en PNG Haute Définition (150/300/600 DPI)">⬇ PNG</button>
+        <button type="button" class="btn-secondary" id="btnCopySvg" title="Copier le code SVG vectoriel (Ctrl+Shift+C)">📋 Copier</button>
       </div>
     </footer>
+
+    <!-- SUBTLE DEVELOPER ATTRIBUTION STATUS BAR -->
+    <div class="studio-footer">
+      <button type="button" class="dev-credit-btn" id="btnFooterAbout" title="Ouvrir la fenêtre À propos">
+        <span>Phoenix Code v1.2.0 • par</span>
+        <strong>AMRANI Hani</strong>
+        <span>(@Karonxcx)</span>
+      </button>
+      <span class="footer-shortcuts">⌘/Ctrl+↵ Insérer • ⌘/Ctrl+K Chercher • ⓘ À propos</span>
+    </div>
+  </div>
+
+  <!-- ==================== ABOUT MODAL WINDOW (À PROPOS) ==================== -->
+  <div class="modal-backdrop" id="aboutModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="about-modal">
+      <div class="about-hero">
+        <button type="button" class="about-close-btn" id="btnCloseAbout" title="Fermer (Échap)">✕</button>
+        <div class="about-logo-box" id="aboutLogoSlot"></div>
+        <div class="about-title" id="aboutModalTitle">PHOENIX CODE</div>
+        <div class="about-badges">
+          <span class="about-pill">v1.2.0</span>
+          <span class="about-pill">100% VECTORIEL</span>
+          <span class="about-pill">111 SYMBOLOGIES</span>
+        </div>
+      </div>
+
+      <div class="about-body">
+        <!-- Developer Attribution Card -->
+        <div class="dev-card">
+          <div class="dev-card-left">
+            <div class="dev-avatar">AH</div>
+            <div>
+              <div class="dev-role" data-i18n="aboutDevRole">Conçu &amp; Développé par</div>
+              <div class="dev-name">AMRANI Hani</div>
+              <div class="dev-handle">GitHub @Karonxcx • Phoenix Suite</div>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnOpenDevGithub">↗ GitHub</button>
+        </div>
+
+        <!-- Live Diagnostics -->
+        <div class="about-diag-grid">
+          <div class="diag-card">
+            <div class="diag-k" data-i18n="diagHost">Environnement</div>
+            <div class="diag-v" id="diagHostVal">Mode Aperçu</div>
+          </div>
+          <div class="diag-card">
+            <div class="diag-k" data-i18n="diagViewport">Fenêtre active</div>
+            <div class="diag-v" id="diagViewportVal">440 × 760 px</div>
+          </div>
+          <div class="diag-card">
+            <div class="diag-k" data-i18n="diagEngine">Moteur</div>
+            <div class="diag-v" id="diagEngineVal">BWIPP Vector</div>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts Cheatsheet -->
+        <div class="shortcuts-box">
+          <div class="section-title" style="margin-bottom:2px;" data-i18n="aboutShortcuts">Raccourcis Clavier</div>
+          <div class="shortcut-row"><span data-i18n="scInsert">Insérer en vectoriel dans Illustrator</span><kbd>Ctrl / ⌘ + ↵</kbd></div>
+          <div class="shortcut-row"><span data-i18n="scSvg">Exporter le fichier SVG vectoriel</span><kbd>Ctrl / ⌘ + S</kbd></div>
+          <div class="shortcut-row"><span data-i18n="scCopy">Copier le code SVG dans le presse-papiers</span><kbd>Ctrl / ⌘ + ⇧ + C</kbd></div>
+          <div class="shortcut-row"><span data-i18n="scSearch">Rechercher parmi les 111 symbologies</span><kbd>Ctrl / ⌘ + K</kbd></div>
+        </div>
+
+        <div class="about-actions">
+          <button type="button" class="btn-secondary" id="btnOpenRepo">✦ Code source GitHub</button>
+          <button type="button" class="btn-primary" id="btnOpenReleases" style="padding:7px 10px;font-size:11px;">⬇ Releases (Win / Mac)</button>
+        </div>
+
+        <div class="about-copyright">
+          © 2026 AMRANI Hani (@Karonxcx) — Licence MIT • Adobe Illustrator CC 2019–2027+ (macOS &amp; Windows)
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag de release (ex: v1.1.0)'
+        description: 'Tag de release (ex: v1.2.0)'
         required: true
-        default: 'v1.1.0'
+        default: 'v1.2.0'
 
 permissions:
   contents: write
@@ -64,22 +64,24 @@ jobs:
           name: release-win-and-common
           path: dist
 
-      - name: Package Phoenix_Code_Setup_Mac_v1.1.0.dmg
+      - name: Package Native macOS DMG
         run: |
+          MAC_ZIP="$(ls dist/Phoenix_Code_Setup_Mac_v*.zip | head -n 1)"
+          DMG_OUT="${MAC_ZIP%.zip}.dmg"
           mkdir -p dmg_stage
-          unzip -q dist/Phoenix_Code_Setup_Mac_v1.1.0.zip -d dmg_stage
+          unzip -q "${MAC_ZIP}" -d dmg_stage
           SRC_FOLDER="$(find dmg_stage -maxdepth 1 -mindepth 1 -type d | head -n 1)"
           chmod +x "${SRC_FOLDER}/Installer Phoenix Code.app/Contents/MacOS/install"
           chmod +x "${SRC_FOLDER}/Installer Phoenix Code.command"
           chmod +x "${SRC_FOLDER}/Desinstaller Phoenix Code.command"
-          hdiutil create -volname "Phoenix Code v1.1.0" -srcfolder "${SRC_FOLDER}" -ov -format UDZO "dist/Phoenix_Code_Setup_Mac_v1.1.0.dmg"
-          ls -lh dist/Phoenix_Code_Setup_Mac_v1.1.0.dmg
+          hdiutil create -volname "Phoenix Code v1.2.0" -srcfolder "${SRC_FOLDER}" -ov -format UDZO "${DMG_OUT}"
+          ls -lh "${DMG_OUT}"
 
       - name: Upload macOS DMG artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-macos-dmg
-          path: dist/Phoenix_Code_Setup_Mac_v1.1.0.dmg
+          path: dist/Phoenix_Code_Setup_Mac_v*.dmg
 
   publish-release:
     name: Publish Official GitHub Release
@@ -99,31 +101,28 @@ jobs:
         run: |
           ls -lh all-assets/
           cat > /tmp/release-notes.md << 'EOF'
-          ## Phoenix Code v1.1.0 — Studio Vectoriel Codes-Barres & QR pour Adobe Illustrator
+          ## Phoenix Code v1.2.0 — Studio Vectoriel Codes-Barres & QR pour Adobe Illustrator
 
-          Extension CEP **100% vectorielle** compatible **Adobe Illustrator CC 2019 à 2027+** sur **Windows (10 / 11)** et **macOS (Apple Silicon M1–M4 & Intel)**.
+          Développé par **AMRANI Hani** ([@Karonxcx](https://github.com/Karonxcx)) • Extension CEP **100% vectorielle** compatible **Adobe Illustrator CC 2019 à 2027+** sur **Windows (10 / 11)** et **macOS (Apple Silicon M1–M4 & Intel)**.
 
           ### Fichiers à télécharger
           | Fichier | Plateforme | Description |
           | --- | --- | --- |
-          | **`Phoenix_Code_Setup_Win_v1.1.0.exe`** | **Windows (10 / 11)** | **Installateur exécutable `.exe` natif** (assistant graphique FR, icône Phénix, activation automatique CEP `CSXS 9–15`, logos vectoriels et désinstalleur Windows intégré) |
-          | **`Phoenix_Code_Setup_Mac_v1.1.0.dmg`** | **macOS (M1–M4 & Intel)** | **Image disque `.dmg` native** contenant `Installer Phoenix Code.app` (double-clic + icône `.icns`), `Installer Phoenix Code.command` et désinstalleur |
-          | **`Phoenix_Code_Setup_Mac_v1.1.0.zip`** | **macOS (Archive ZIP)** | Alternative ZIP directe pour macOS |
-          | **`Phoenix_Code_v1.1.0.zxp`** | **CEP / ZXP** | Archive ZXP standard (sans `.debug`) |
-          | **`Phoenix_Code_Vector_Logos_v1.1.0.zip`** | **Logos Vectoriels** | Logo Phénix Code-Barres en SVG (Couleur, Monochrome, Badge) + `.icns` + `.ico` |
+          | **`Phoenix_Code_Setup_Win_v1.2.0.exe`** | **Windows (10 / 11)** | **Installateur exécutable `.exe` natif** (assistant graphique FR, icône & visuels Phénix, activation automatique Adobe CEP `CSXS 8–16`, logos vectoriels et désinstalleur Windows intégré) |
+          | **`Phoenix_Code_Setup_Mac_v1.2.0.dmg`** | **macOS (M1–M4 & Intel)** | **Image disque `.dmg` native** contenant `Installer Phoenix Code.app` (double-clic + icône `.icns`), `Installer Phoenix Code.command` et désinstalleur |
+          | **`Phoenix_Code_Setup_Mac_v1.2.0.zip`** | **macOS (Archive ZIP)** | Alternative ZIP directe pour macOS |
+          | **`Phoenix_Code_v1.2.0.zxp`** | **CEP / ZXP** | Archive ZXP standard (sans `.debug`) |
+          | **`Phoenix_Code_Vector_Logos_v1.2.0.zip`** | **Logos Vectoriels** | Logo Phénix Code-Barres en SVG (Couleur, Monochrome, Badge) + `.icns` + `.ico` |
 
-          ### Nouveautés & Points forts v1.1.0
-          - **Fenêtre 100% adaptative multi-écrans** : panneau ancré ultra-compact (`280 px`), panneau standard, et **mode Studio 2 colonnes** automatique sur écrans larges / 4K (`≥ 760 px`), avec zoom d'aperçu `50%–250%`, densité d'affichage (Auto/Compact/Confort) et interface **FR / EN**.
-          - **111 symbologies 1D & 2D (100% hors-ligne)** : QR Code (+ Designer), Micro QR, rMQR, Swiss QR, GS1 QR/Digital Link, Data Matrix, GS1 Data Matrix, PDF417, Aztec, MaxiCode, DotCode, EAN-13/8, UPC-A/E, ISBN/ISSN/ISMN, Code 128, GS1-128, SSCC-18, Code 39/93, ITF/ITF-14, Codabar, Pharmacode, HIBC, codes postaux…
-          - **Sortie 100% vectorielle native & Prépresse Pro** :
-            - Rectangles fermés (`PathItem`), tracés transparents (`CompoundPathItem`), courbes de Bézier exactes et texte vectorisé (OCR-B/OCR-A) ou modifiable.
-            - **Surimpression du noir (`fillOverprint`)**, **Noir 100% K (CMJN)**, CMJN, RVB, **Ton Direct (Spot / Pantone)** et Repérage.
-            - **10 Préréglages Packaging & GS1 1 clic** (EAN-13 SC0/SC2/SC6, QR Carte/Affiche, GS1 Data Matrix Pharma, ITF-14 Carton, ISBN, Swiss QR), facteur d'échelle `25–400%`, réduction BWR (`inkspread`), bordure/cadre vectoriel, texte alternatif, couleur texte distincte et **Adapter à la sélection**.
-          - **Studio QR Designer** : 11 assistants de contenu (URL, Texte, Wi-Fi, vCard, E-mail, Tél, SMS, WhatsApp, GPS, **Calendrier vEvent**, **Paiement SEPA EPC**), 5 formes de modules, 4 styles d'yeux et **Logo Phénix vectoriel central**.
-          - **Lot / Série + Import CSV** avec aperçu visuel de grille + exports **SVG**, **EPS CMJN**, **PNG HD (150/300/600 DPI)** et **Copie SVG**.
+          ### Nouveautés v1.2.0
+          - **Fenêtre « À propos » interactive** (`ⓘ` dans l'en-tête ou clic sur le logo / pied de page) : carte développeur **AMRANI Hani (`@Karonxcx`)**, diagnostics temps réel (version Illustrator, résolution fenêtre active, moteur BWIPP), guide des raccourcis clavier et liens rapides GitHub / Releases.
+          - **Indicateur de Contraste & Lisibilité ISO/WCAG en direct** : calcule en temps réel le ratio de contraste entre les barres et le fond (`✓ Contraste 21.0:1 • ISO`, alerte automatique si risque de scan).
+          - **Outils rapides d'aperçu** : **Inversion des couleurs** en 1 clic (`⇄ Inverser`), **Reset** complet (`↺ Reset`), **Reset Zoom 100%** au clic, et **Préréglages personnalisés** sauvegardés localement (`+ Enregistrer` / `✕`).
+          - **Raccourcis clavier globaux** : `Ctrl/⌘ + ↵` Insérer, `Ctrl/⌘ + S` Export SVG, `Ctrl/⌘ + ⇧ + C` Copier SVG, `Ctrl/⌘ + K` Rechercher parmi les 111 symbologies, `Échap` Fermer modale.
+          - **Préférences persistantes** (langue FR/EN, densité Auto/Compact/Confort, thème) et **activation étendue Adobe CEP `CSXS 8–16`**.
+          - **Tout le moteur 100% vectoriel** : 111 symbologies hors-ligne, QR Designer + Logo Phénix central, 10 préréglages GS1/Packaging, surimpression du noir (`fillOverprint`), BWR (`inkspread`), CMJN K=100%, Ton Direct Spot, Lot CSV et exports SVG / EPS CMJN / PNG 600 DPI.
           EOF
 
-          # Remove existing release cleanly if re-publishing same tag so no stale zip assets remain
           if gh release view "${TAG_NAME}" -R "${{ github.repository }}" >/dev/null 2>&1; then
             gh release delete "${TAG_NAME}" -R "${{ github.repository }}" --yes
           fi

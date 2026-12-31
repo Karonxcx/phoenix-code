@@ -6,7 +6,8 @@ EXT_SRC="${SCRIPT_DIR}/../com.phoenixcode.barcode"
 EXT_DEST="${HOME}/Library/Application Support/Adobe/CEP/extensions/com.phoenixcode.barcode"
 
 echo "========================================================"
-echo "  PHOENIX CODE — Installateur Adobe Illustrator (macOS)"
+echo "  PHOENIX CODE v1.2.0 — Installateur Illustrator (macOS)"
+echo "  Développé par AMRANI Hani (@Karonxcx)"
 echo "========================================================"
 
 if [ ! -d "${EXT_SRC}" ]; then
@@ -14,9 +15,9 @@ if [ ! -d "${EXT_SRC}" ]; then
   exit 1
 fi
 
-echo "1/3 — Activation du mode extension CEP (CSXS 9 à 15)..."
-for ver in 9 10 11 12 13 14 15; do
-  defaults write "com.adobe.CSXS.${ver}" PlayerDebugMode 1
+echo "1/3 — Activation du mode extension CEP (CSXS 8 à 16)..."
+for ver in 8 9 10 11 12 13 14 15 16; do
+  defaults write "com.adobe.CSXS.${ver}" PlayerDebugMode -string "1"
 done
 killall cfprefsd >/dev/null 2>&1 || true
 
@@ -25,9 +26,10 @@ echo "      ${EXT_DEST}"
 mkdir -p "$(dirname "${EXT_DEST}")"
 rm -rf "${EXT_DEST}"
 cp -R "${EXT_SRC}" "${EXT_DEST}"
+xattr -dr com.apple.quarantine "${EXT_DEST}" >/dev/null 2>&1 || true
 
 echo "3/3 — Terminé !"
 echo ""
-echo "Redémarrez Adobe Illustrator puis ouvrez :"
-echo "  Fenêtre > Extensions > Phoenix Code — Codes-Barres & QR"
+echo "Quittez et relancez Adobe Illustrator puis ouvrez :"
+echo "  Fenêtre > Extensions (héritées) > Phoenix Code — Codes-Barres & QR"
 echo "========================================================"

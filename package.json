@@ -1,13 +1,30 @@
 {
-  "name": "phoenix-code-illustrator",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "phoenix-code",
+  "version": "1.2.0",
+  "description": "Extension Adobe Illustrator (macOS & Windows) 100% Vectorielle — 111 types de codes-barres, QR Codes Designer, prépresse CMJN/Overprint et logo Phénix en code-barres vectoriel.",
+  "author": "AMRANI Hani (@Karonxcx) <https://github.com/Karonxcx>",
+  "license": "MIT",
+  "homepage": "https://github.com/Karonxcx/phoenix-code",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Karonxcx/phoenix-code.git"
   },
-  "keywords": [],
-  "type": "commonjs",
+  "scripts": {
+    "test": "node scripts/test-engine.js",
+    "build:logo": "node scripts/generate-logo.js",
+    "build:icons": "python3 scripts/build-icons.py",
+    "build:releases": "bash scripts/build-releases.sh"
+  },
+  "keywords": [
+    "adobe-illustrator",
+    "cep-extension",
+    "barcode",
+    "qrcode",
+    "vector",
+    "prepress",
+    "cmyk",
+    "phoenix-code"
+  ],
   "dependencies": {
     "bwip-js": "^4.11.4",
     "qrcode": "^1.5.4"

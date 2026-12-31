@@ -1,5 +1,6 @@
 ; ============================================================================
-; Phoenix Code v1.1.0 — Windows Setup Installer (NSIS Modern UI 2, Unicode)
+; Phoenix Code v1.2.0 — Windows Setup Installer (NSIS Modern UI 2, Unicode)
+; Developed by AMRANI Hani (@Karonxcx) — https://github.com/Karonxcx/phoenix-code
 ; Installs Phoenix Code CEP Extension into Adobe Illustrator CC 2019–2027+
 ; ============================================================================
 
@@ -9,8 +10,8 @@ SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 
 !define APP_NAME        "Phoenix Code"
-!define APP_VERSION     "1.1.0"
-!define APP_PUBLISHER   "Phoenix Code Studio"
+!define APP_VERSION     "1.2.0"
+!define APP_PUBLISHER   "AMRANI Hani (@Karonxcx)"
 !define APP_URL         "https://github.com/Karonxcx/phoenix-code"
 !define EXT_ID          "com.phoenixcode.barcode"
 !define UNINST_REG_KEY  "Software\Microsoft\Windows\CurrentVersion\Uninstall\PhoenixCodeIllustrator"
@@ -19,7 +20,7 @@ Name "${APP_NAME} ${APP_VERSION} — Adobe Illustrator"
 OutFile "..\..\dist\Phoenix_Code_Setup_Win_v${APP_VERSION}.exe"
 InstallDir "$APPDATA\Adobe\CEP\extensions\${EXT_ID}"
 RequestExecutionLevel user
-BrandingText "Phoenix Code v${APP_VERSION} — 100% Vector Barcode & QR Studio"
+BrandingText "Phoenix Code v${APP_VERSION} — Développé par AMRANI Hani (@Karonxcx)"
 
 ; --- Branding Icons & Bitmaps ---
 !define MUI_ICON "..\..\assets\PhoenixCode.ico"
@@ -33,12 +34,12 @@ BrandingText "Phoenix Code v${APP_VERSION} — 100% Vector Barcode & QR Studio"
 
 ; --- Welcome Page Text ---
 !define MUI_WELCOMEPAGE_TITLE "Bienvenue dans Phoenix Code v${APP_VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Cet assistant va installer l'extension 100% vectorielle Phoenix Code pour Adobe Illustrator (CC 2019 à 2027+).$\r$\n$\r$\n• 111 types de codes-barres 1D/2D & QR Codes Designer$\r$\n• Sortie vectorielle native (CMJN K=100%, Spot, Surimpression)$\r$\n• Interface adaptative multi-écrans & Logo Phénix vectoriel$\r$\n$\r$\nFermez Adobe Illustrator avant de continuer, puis cliquez sur Suivant."
+!define MUI_WELCOMEPAGE_TEXT "Extension 100% vectorielle pour Adobe Illustrator développée par AMRANI Hani (@Karonxcx).$\r$\n$\r$\n• 111 types de codes-barres 1D/2D & QR Codes Designer$\r$\n• Sortie vectorielle native (CMJN K=100%, Spot, Surimpression)$\r$\n• Interface adaptative multi-écrans, indicateur de contraste ISO & fenêtre À propos$\r$\n$\r$\nFermez Adobe Illustrator avant de continuer, puis cliquez sur Suivant."
 
 ; --- Finish Page Text ---
 !define MUI_FINISHPAGE_TITLE "Phoenix Code v${APP_VERSION} est installé !"
-!define MUI_FINISHPAGE_TEXT "L'extension a été installée avec succès et le mode CEP Adobe (CSXS 9 à 15) a été activé.$\r$\n$\r$\nPour lancer Phoenix Code :$\r$\n1. Ouvrez Adobe Illustrator$\r$\n2. Allez dans : Fenêtre > Extensions > Phoenix Code — Codes-Barres & QR"
-!define MUI_FINISHPAGE_LINK "Voir la documentation sur GitHub"
+!define MUI_FINISHPAGE_TEXT "L'extension a été installée avec succès et le mode CEP Adobe (CSXS 8 à 16) a été activé.$\r$\n$\r$\nPour lancer Phoenix Code :$\r$\n1. Ouvrez Adobe Illustrator$\r$\n2. Allez dans : Fenêtre > Extensions (héritées) > Phoenix Code — Codes-Barres & QR"
+!define MUI_FINISHPAGE_LINK "Voir Phoenix Code sur GitHub (@Karonxcx)"
 !define MUI_FINISHPAGE_LINK_LOCATION "${APP_URL}"
 
 ; --- Installer Pages ---
@@ -63,14 +64,13 @@ BrandingText "Phoenix Code v${APP_VERSION} — 100% Vector Barcode & QR Studio"
 Section "Extension Phoenix Code pour Adobe Illustrator (Requis)" SecCore
   SectionIn RO
 
-  ; Clean any previous version cleanly
   RMDir /r "$INSTDIR"
   SetOutPath "$INSTDIR"
 
-  ; Copy full Adobe Illustrator CEP extension folder
   File /r "..\..\com.phoenixcode.barcode\*.*"
 
-  ; Enable Adobe CEP PlayerDebugMode for Illustrator CC 2019 through 2027+ (CSXS 9–15)
+  ; Enable Adobe CEP PlayerDebugMode for Illustrator CC 2018 through 2028+ (CSXS 8–16)
+  WriteRegStr HKCU "Software\Adobe\CSXS.8"  "PlayerDebugMode" "1"
   WriteRegStr HKCU "Software\Adobe\CSXS.9"  "PlayerDebugMode" "1"
   WriteRegStr HKCU "Software\Adobe\CSXS.10" "PlayerDebugMode" "1"
   WriteRegStr HKCU "Software\Adobe\CSXS.11" "PlayerDebugMode" "1"
@@ -78,8 +78,8 @@ Section "Extension Phoenix Code pour Adobe Illustrator (Requis)" SecCore
   WriteRegStr HKCU "Software\Adobe\CSXS.13" "PlayerDebugMode" "1"
   WriteRegStr HKCU "Software\Adobe\CSXS.14" "PlayerDebugMode" "1"
   WriteRegStr HKCU "Software\Adobe\CSXS.15" "PlayerDebugMode" "1"
+  WriteRegStr HKCU "Software\Adobe\CSXS.16" "PlayerDebugMode" "1"
 
-  ; Write Uninstaller & Windows Apps/Features registration
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   WriteRegStr HKCU "${UNINST_REG_KEY}" "DisplayName" "${APP_NAME} ${APP_VERSION} (Extension Adobe Illustrator)"
@@ -107,16 +107,11 @@ Section "Raccourcis Menu Démarrer" SecShortcuts
   CreateShortCut "$SMPROGRAMS\Phoenix Code\Désinstaller Phoenix Code.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
-; --- Component Descriptions ---
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Installe l'extension Phoenix Code (111 codes-barres & QR Designer 100% vectoriels) dans Adobe Illustrator et active automatiquement Adobe CEP."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Installe l'extension Phoenix Code v${APP_VERSION} par AMRANI Hani dans Adobe Illustrator et active automatiquement Adobe CEP (CSXS 8–16)."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecLogos} "Copie les fichiers vectoriels originaux du logo Phénix Code-Barres (Couleur, Monochrome, Badge SVG) dans Documents\Phoenix Code Logos."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecShortcuts} "Ajoute les raccourcis dans le Menu Démarrer (Aperçu autonome, dossier Logos et Désinstalleur)."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
-
-; ============================================================================
-; UNINSTALLER
-; ============================================================================
 
 Section "Uninstall"
   RMDir /r "$INSTDIR"

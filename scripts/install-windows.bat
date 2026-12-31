@@ -1,7 +1,8 @@
 @echo off
 chcp 65001 >nul
 echo ========================================================
-echo   PHOENIX CODE - Installateur Adobe Illustrator (Windows)
+echo   PHOENIX CODE v1.2.0 - Installateur Illustrator (Win)
+echo   Developpe par AMRANI Hani (@Karonxcx)
 echo ========================================================
 echo.
 
@@ -14,8 +15,8 @@ if not exist "%EXT_SRC%\CSXS\manifest.xml" (
     exit /b 1
 )
 
-echo 1/3 - Activation du mode extension CEP (CSXS 9 a 15)...
-for %%V in (9 10 11 12 13 14 15) do (
+echo 1/3 - Activation du mode extension CEP (CSXS 8 a 16)...
+for %%V in (8 9 10 11 12 13 14 15 16) do (
     reg add "HKCU\Software\Adobe\CSXS.%%V" /v PlayerDebugMode /t REG_SZ /d 1 /f >nul 2>&1
 )
 
@@ -28,6 +29,6 @@ xcopy "%EXT_SRC%" "%EXT_DEST%" /E /I /Y /Q >nul
 echo 3/3 - Installation terminee avec succes !
 echo.
 echo Redemarrez Adobe Illustrator puis ouvrez :
-echo   Fenetre ^> Extensions ^> Phoenix Code - Codes-Barres ^& QR
+echo   Fenetre ^> Extensions (heritees) ^> Phoenix Code - Codes-Barres ^& QR
 echo ========================================================
 pause

@@ -1,5 +1,6 @@
 /* ============================================================================
- * Phoenix Code — Adobe Illustrator ExtendScript Native Vector Engine (ES3)
+ * Phoenix Code v1.2.0 — Adobe Illustrator ExtendScript Native Vector Engine (ES3)
+ * Developed by AMRANI Hani (@Karonxcx) — https://github.com/Karonxcx/phoenix-code
  * Generates 100% pure editable Adobe Illustrator vector paths (PathItem,
  * CompoundPathItem, Bezier curves, CMYK/RGB/Spot/Gradient colors, Live Text).
  * Compatible with Adobe Illustrator CC 2019 – 2027+ (CEP 9–12).
