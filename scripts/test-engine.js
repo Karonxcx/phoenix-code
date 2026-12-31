@@ -93,9 +93,9 @@ for (const d of dotStyles) {
       // Illustrator uses nonzero winding for compound paths, unlike SVG's
       // explicit even-odd fill. Every finder eye must therefore contain a
       // separate white knockout shape in the exported vector IR.
-      const whiteKnockouts = d === 'square'
+      const whiteKnockouts = e === 'square'
         ? ir.rects.filter(x => x[4] === '#FFFFFF').length
-        : d === 'circle'
+        : e === 'circle'
           ? ir.compoundEllipses.filter(x => x.role === '#FFFFFF').length
           : ir.bezierGroups.filter(x => x.role === '#FFFFFF').length;
       if (whiteKnockouts !== 3) {
