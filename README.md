@@ -2,7 +2,7 @@
   <img src="assets/phoenix-code-logo-badge.svg" alt="Phoenix Code vector barcode and QR studio logo" width="360" />
 </p>
 
-<h1 align="center">Phoenix Code v1.2.1</h1>
+<h1 align="center">Phoenix Code v1.2.2</h1>
 
 <p align="center">
   <strong>Professional barcode and QR code design directly inside Adobe Illustrator.</strong><br />
@@ -98,27 +98,27 @@ Go to **[GitHub Releases](https://github.com/Karonxcx/phoenix-code/releases)** a
 
 | Package | Platform | Purpose |
 | --- | --- | --- |
-| `Phoenix_Code_Setup_Win_v1.2.1.exe` | Windows 10 / 11 | Windows installer |
-| `Phoenix_Code_Setup_Mac_v1.2.1.dmg` | macOS | Disk image installer |
-| `Phoenix_Code_Setup_Mac_v1.2.1.zip` | macOS | ZIP installation package |
-| `Phoenix_Code_v1.2.1.zxp` | CEP | ZXP extension package |
-| `Phoenix_Code_Vector_Logos_v1.2.1.zip` | All | Vector logo assets |
+| `Phoenix_Code_Setup_Win_v1.2.2.exe` | Windows 10 / 11 | Windows installer |
+| `Phoenix_Code_Setup_Mac_v1.2.2.dmg` | macOS | Disk image installer |
+| `Phoenix_Code_Setup_Mac_v1.2.2.zip` | macOS | ZIP installation package |
+| `Phoenix_Code_v1.2.2.zxp` | CEP | ZXP extension package |
+| `Phoenix_Code_Vector_Logos_v1.2.2.zip` | All | Vector logo assets |
 
-> The v1.2.1 packages appear here after the corresponding GitHub Actions release workflow completes successfully. If they are not listed yet, check the latest published release.
+> The v1.2.2 packages appear here after the corresponding GitHub Actions release workflow completes successfully. If they are not listed yet, check the latest published release.
 
 ## Installation
 
 ### Windows
 
 1. Quit Adobe Illustrator.
-2. Download and run `Phoenix_Code_Setup_Win_v1.2.1.exe`.
+2. Download and run `Phoenix_Code_Setup_Win_v1.2.2.exe`.
 3. Follow the installer instructions.
 4. Restart Illustrator and open **Window → Extensions (Legacy) → Phoenix Code — Barcodes & QR**.
 
 ### macOS
 
 1. Quit Adobe Illustrator completely (`Cmd + Q`).
-2. Download and open `Phoenix_Code_Setup_Mac_v1.2.1.dmg` or the ZIP package.
+2. Download and open `Phoenix_Code_Setup_Mac_v1.2.2.dmg` or the ZIP package.
 3. Launch **Installer Phoenix Code.app**. If macOS blocks the app, use Finder's **Open** command from the context menu and follow the system prompts.
 4. Restart Illustrator and open **Window → Extensions (Legacy) → Phoenix Code — Barcodes & QR**.
 
