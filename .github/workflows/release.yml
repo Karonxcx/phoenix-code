@@ -1,0 +1,85 @@
+name: Build & Publish Phoenix Code Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag de release (ex: v1.1.0)'
+        required: true
+        default: 'v1.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test, Package (macOS & Windows) & Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python & Pillow (for macOS .icns / Windows .ico icons)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          python3 -m pip install --quiet pillow
+
+      - name: Run full 111-symbology & Illustrator ES3 test suite
+        run: node scripts/test-engine.js
+
+      - name: Build macOS, Windows, Universal, ZXP & Vector Logo packages
+        run: |
+          chmod +x scripts/build-releases.sh scripts/build-icons.py
+          ./scripts/build-releases.sh
+
+      - name: Publish GitHub Release with all platform assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cat > /tmp/release-notes.md << 'EOF'
+          ## Phoenix Code v1.1.0 — Studio Vectoriel Codes-Barres & QR pour Adobe Illustrator
+
+          Extension CEP **100% vectorielle** compatible **Adobe Illustrator CC 2019 à 2027+** sur **macOS (Apple Silicon M1–M4 & Intel)** et **Windows (10 / 11)**.
+
+          ### Fichiers à télécharger
+          | Fichier | Plateforme | Contenu |
+          | --- | --- | --- |
+          | **`Phoenix_Code_Mac_v1.1.0.zip`** | **macOS** (M1–M4 & Intel) | `Installer Phoenix Code.app` (double-clic + icône `.icns`), `Installer Phoenix Code.command`, désinstallateur, extension & logos SVG |
+          | **`Phoenix_Code_Windows_v1.1.0.zip`** | **Windows** (10 / 11) | `Installer-Phoenix-Code.bat`, `Installer-Phoenix-Code-GUI.ps1`, désinstallateur, extension & logos SVG |
+          | **`Phoenix_Code_Universal_v1.1.0.zip`** | **macOS + Windows** | Pack multiplateforme complet |
+          | **`Phoenix_Code_v1.1.0.zxp`** | **ZXP / CEP** | Archive ZXP standard (sans `.debug`) |
+          | **`Phoenix_Code_Vector_Logos_v1.1.0.zip`** | **Logos Vectoriels** | Logo Phénix Code-Barres en SVG (Couleur, Monochrome, Badge) + ICNS + ICO |
+
+          ### Nouveautés & Points forts v1.1.0
+          - **Fenêtre 100% adaptative multi-écrans** : panneau ancré ultra-compact (`280 px`), panneau standard, et **mode Studio 2 colonnes** automatique sur écrans larges / 4K (`≥ 760 px`), avec zoom d'aperçu `50%–250%`, densité d'affichage (Auto/Compact/Confort) et interface **FR / EN**.
+          - **111 symbologies 1D & 2D (100% hors-ligne)** : QR Code (+ Designer), Micro QR, rMQR, Swiss QR, GS1 QR/Digital Link, Data Matrix, GS1 Data Matrix, PDF417, Aztec, MaxiCode, DotCode, EAN-13/8, UPC-A/E, ISBN/ISSN/ISMN, Code 128, GS1-128, SSCC-18, Code 39/93, ITF/ITF-14, Codabar, Pharmacode, HIBC, codes postaux…
+          - **Sortie 100% vectorielle native & Prépresse Pro** :
+            - Rectangles fermés (`PathItem`), tracés transparents (`CompoundPathItem`), courbes de Bézier exactes et texte vectorisé (OCR-B/OCR-A) ou modifiable.
+            - **Surimpression du noir (`fillOverprint`)**, **Noir 100% K (CMJN)**, CMJN, RVB, **Ton Direct (Spot / Pantone)** et Repérage.
+            - **10 Préréglages Packaging & GS1 1 clic** (EAN-13 SC0/SC2/SC6, QR Carte/Affiche, GS1 Data Matrix Pharma, ITF-14 Carton, ISBN, Swiss QR), facteur d'échelle `25–400%`, réduction BWR (`inkspread`), bordure/cadre vectoriel, texte alternatif, couleur texte distincte et **Adapter à la sélection**.
+          - **Studio QR Designer** : 11 assistants de contenu (URL, Texte, Wi-Fi, vCard, E-mail, Tél, SMS, WhatsApp, GPS, **Calendrier vEvent**, **Paiement SEPA EPC**), 5 formes de modules, 4 styles d'yeux et **Logo Phénix vectoriel central**.
+          - **Lot / Série + Import CSV** avec aperçu visuel de grille + exports **SVG**, **EPS CMJN**, **PNG HD (300/600 DPI)** et **Copie SVG**.
+          EOF
+
+          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" dist/* --clobber
+            gh release edit "${TAG_NAME}" --title "Phoenix Code ${TAG_NAME} — Adobe Illustrator (macOS & Windows)" --notes-file /tmp/release-notes.md
+          else
+            gh release create "${TAG_NAME}" dist/* \
+              --title "Phoenix Code ${TAG_NAME} — Adobe Illustrator (macOS & Windows)" \
+              --notes-file /tmp/release-notes.md
+          fi

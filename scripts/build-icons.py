@@ -3,7 +3,7 @@
 import json, re, struct, io, os
 from PIL import Image, ImageDraw
 
-ROOT = '/home/antigravity/phoenix-code-illustrator'
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 with open(os.path.join(ROOT, 'com.phoenixcode.barcode/client/js/phoenix-logo.js'), 'r') as f:
     src = f.read()
 
