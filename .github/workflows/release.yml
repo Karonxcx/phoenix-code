@@ -20,15 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -48,7 +48,7 @@ jobs:
           ./scripts/build-releases.sh
 
       - name: Upload built artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-win-and-common
           path: dist/*
@@ -59,7 +59,7 @@ jobs:
     needs: build-linux-win
     steps:
       - name: Download built Mac package
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-win-and-common
           path: dist
@@ -78,7 +78,7 @@ jobs:
           ls -lh "${DMG_OUT}"
 
       - name: Upload macOS DMG artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-macos-dmg
           path: dist/Phoenix_Code_Setup_Mac_v*.dmg
@@ -89,7 +89,7 @@ jobs:
     needs: [build-linux-win, build-macos-dmg]
     steps:
       - name: Download all release assets
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: all-assets
           merge-multiple: true
