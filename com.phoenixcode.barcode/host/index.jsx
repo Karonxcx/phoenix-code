@@ -338,7 +338,27 @@ $.global.PhoenixCodeHost = (function () {
         pathItem.stroked = false;
         pathItem.filled = true;
         pathItem.fillColor = aiColor;
-        if (allowOverprint !== false && currentOverprint) {
+
+        // White QR finder knockouts must always remove underlying ink.
+        // Overprinting white would leave the dark finder frame visually solid
+        // and can make the imported QR impossible to decode.
+        var isPaperWhite = false;
+        try {
+            if (aiColor && aiColor.typename === 'CMYKColor') {
+                isPaperWhite = Number(aiColor.cyan) === 0 &&
+                    Number(aiColor.magenta) === 0 &&
+                    Number(aiColor.yellow) === 0 &&
+                    Number(aiColor.black) === 0;
+            } else if (aiColor && aiColor.typename === 'RGBColor') {
+                isPaperWhite = Number(aiColor.red) === 255 &&
+                    Number(aiColor.green) === 255 &&
+                    Number(aiColor.blue) === 255;
+            }
+        } catch (eWhite) {}
+
+        if (isPaperWhite) {
+            try { pathItem.fillOverprint = false; } catch (eNoOv) {}
+        } else if (allowOverprint !== false && currentOverprint) {
             try { pathItem.fillOverprint = true; } catch (eOv) {}
         }
     }
