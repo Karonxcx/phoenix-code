@@ -18,8 +18,18 @@ concurrency:
 
 jobs:
   test:
-    name: Engine and Illustrator compatibility tests
-    runs-on: ubuntu-latest
+    name: Engine tests (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+        node-version:
+          - '22'
+          - '24'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -27,7 +37,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       - name: Install dependencies
