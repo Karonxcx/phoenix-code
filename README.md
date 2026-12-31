@@ -104,7 +104,7 @@ Go to **[GitHub Releases](https://github.com/Karonxcx/phoenix-code/releases)** a
 | `Phoenix_Code_v1.2.2.zxp` | CEP | ZXP extension package |
 | `Phoenix_Code_Vector_Logos_v1.2.2.zip` | All | Vector logo assets |
 
-> The v1.2.2 packages appear here after the corresponding GitHub Actions release workflow completes successfully. If they are not listed yet, check the latest published release.
+> **Phoenix Code v1.2.2 is published.** All five packages are available in the [v1.2.2 release](https://github.com/Karonxcx/phoenix-code/releases/tag/v1.2.2).
 
 ## Installation
 
@@ -123,6 +123,12 @@ Go to **[GitHub Releases](https://github.com/Karonxcx/phoenix-code/releases)** a
 4. Restart Illustrator and open **Window → Extensions (Legacy) → Phoenix Code — Barcodes & QR**.
 
 The installer enables the Adobe CEP debug setting required by this extension. Only install software from a source you trust.
+
+## Latest release: v1.2.2
+
+This release fixes QR finder-pattern rendering in Illustrator by using explicit white knockout shapes and preventing those white shapes from overprinting. Regression tests cover all 60 QR Designer style combinations and the Illustrator host overprint behavior. The QR Designer creates codes without a center logo by default; a built-in or supported custom SVG logo can be added deliberately.
+
+See the full [v1.2.2 release notes and downloads](https://github.com/Karonxcx/phoenix-code/releases/tag/v1.2.2).
 
 ## Development
 
