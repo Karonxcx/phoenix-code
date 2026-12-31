@@ -157,6 +157,8 @@ The test suite validates the barcode engine, QR designer logic, presets, compati
 
 Phoenix Code is part of the Phoenix creative-production suite.
 
-## License
+## Licensing
 
-Released under the [MIT License](LICENSE). Copyright © 2026 Karonxcx.
+The original Phoenix Code source is released under the [MIT License](LICENSE). Third-party components retain their own licenses; see [Third-Party Notices](THIRD_PARTY_NOTICES.md). The QR Code name is a registered trademark of DENSO WAVE INCORPORATED.
+
+Project documentation, repository presentation and release notes are maintained in English.
