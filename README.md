@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Professional barcode and QR code design directly inside Adobe Illustrator.</strong><br />
-  <sub>Cross-platform CEP extension for Windows and macOS • Developed by <a href="https://github.com/Karonxcx">AMRANI Hani (@Karonxcx)</a></sub>
+  <sub>Cross-platform CEP extension for Windows and macOS • Developer: <a href="https://github.com/Karonxcx">Karonxcx</a></sub>
 </p>
 
 <p align="center">
@@ -153,10 +153,15 @@ The test suite validates the barcode engine, QR designer logic, presets, compati
 
 ## Author
 
-**AMRANI Hani** — [@Karonxcx](https://github.com/Karonxcx)
+**Karonxcx** — [GitHub profile](https://github.com/Karonxcx)
 
 Phoenix Code is part of the Phoenix creative-production suite.
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright © 2026 AMRANI Hani.
+Released under the [MIT License](LICENSE). Copyright © 2026 Karonxcx.
+
+
+## Developer
+
+**Karonxcx** — [GitHub profile](https://github.com/Karonxcx).
