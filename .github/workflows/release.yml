@@ -124,9 +124,10 @@ jobs:
           EOF
 
           # Remove existing release cleanly if re-publishing same tag so no stale zip assets remain
-          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
-            gh release delete "${TAG_NAME}" --yes
+          if gh release view "${TAG_NAME}" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release delete "${TAG_NAME}" -R "${{ github.repository }}" --yes
           fi
           gh release create "${TAG_NAME}" all-assets/* \
+            -R "${{ github.repository }}" \
             --title "Phoenix Code ${TAG_NAME} — Adobe Illustrator (Windows .exe & macOS .dmg)" \
             --notes-file /tmp/release-notes.md
