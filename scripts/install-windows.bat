@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo ========================================================
-echo   PHOENIX CODE v1.2.0 - Installateur Illustrator (Win)
+echo   PHOENIX CODE v1.2.2 - Installateur Illustrator (Win)
 echo   Developpe par AMRANI Hani (@Karonxcx)
 echo ========================================================
 echo.
