@@ -53,7 +53,7 @@ $.global.PhoenixCodeHost = (function () {
         function skipWhitespace() {
             while (pos < len) {
                 var ch = str.charAt(pos);
-                if (ch === ' ' || ch === '\\t' || ch === '\\r' || ch === '\\n') pos++;
+                if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') pos++;
                 else break;
             }
         }
@@ -65,15 +65,15 @@ $.global.PhoenixCodeHost = (function () {
             while (pos < len) {
                 var ch = str.charAt(pos++);
                 if (ch === '"') return out;
-                if (ch === '\\\\') {
+                if (ch === '\\') {
                     if (pos >= len) throw new Error('Échappement JSON incomplet.');
                     var esc = str.charAt(pos++);
-                    if (esc === '"' || esc === '\\\\' || esc === '/') out += esc;
-                    else if (esc === 'b') out += '\\b';
-                    else if (esc === 'f') out += '\\f';
-                    else if (esc === 'n') out += '\\n';
-                    else if (esc === 'r') out += '\\r';
-                    else if (esc === 't') out += '\\t';
+                    if (esc === '"' || esc === '\\' || esc === '/') out += esc;
+                    else if (esc === 'b') out += '\b';
+                    else if (esc === 'f') out += '\f';
+                    else if (esc === 'n') out += '\n';
+                    else if (esc === 'r') out += '\r';
+                    else if (esc === 't') out += '\t';
                     else if (esc === 'u') {
                         var hex = str.substr(pos, 4);
                         if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new Error('Séquence Unicode JSON invalide.');
@@ -90,7 +90,7 @@ $.global.PhoenixCodeHost = (function () {
 
         function parseNumber() {
             var rest = str.substring(pos);
-            var match = /^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(rest);
+            var match = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(rest);
             if (!match) throw new Error('Nombre JSON invalide.');
             pos += match[0].length;
             var value = Number(match[0]);
@@ -113,6 +113,7 @@ $.global.PhoenixCodeHost = (function () {
                     var key = parseString();
                     skipWhitespace();
                     if (str.charAt(pos++) !== ':') throw new Error('Deux-points JSON attendu.');
+                    if (key === '__proto__') throw new Error('Clé JSON réservée.');
                     obj[key] = parseValue();
                     skipWhitespace();
                     var sep = str.charAt(pos++);
