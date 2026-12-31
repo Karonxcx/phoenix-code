@@ -14,9 +14,10 @@
   var HISTORY_KEY = 'phoenixcode_history_v1';
 
   var state = {
-    qrDotStyle: 'rounded',
-    qrEyeStyle: 'leaf',
-    qrLogo: 'phoenix-fire',
+    qrDotStyle: 'square',
+    qrEyeStyle: 'square',
+    qrLogo: 'none',
+    qrCustomShapes: [],
     textMode: 'outlines',
     colorMode: 'k100',
     batchMode: 'sequence',
@@ -785,6 +786,7 @@
       qrDotStyle: state.qrDotStyle,
       qrEyeStyle: state.qrEyeStyle,
       qrLogo: state.qrLogo,
+      qrCustomShapes: state.qrCustomShapes || [],
       eclevel: $('qrEcLevel').value || 'M',
       quietZone: parseInt($('qrQuietZone').value, 10),
       placement: $('optPlacement').value || 'center',
@@ -1385,6 +1387,34 @@
     $('colHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('colPicker').value = this.value; regeneratePreview(); });
     $('qrEyeColorPicker').addEventListener('input', function () { $('qrEyeColorHex').value = this.value.toUpperCase(); regeneratePreview(); });
     $('qrEyeColorHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('qrEyeColorPicker').value = this.value; regeneratePreview(); });
+    $('qrCustomLogoFile').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0]; if (!file) return;
+      if (!/\.svg$/i.test(file.name) && file.type !== 'image/svg+xml') { showToast('Sélectionnez un fichier SVG.', true); this.value=''; return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var doc = new DOMParser().parseFromString(String(reader.result || ''), 'image/svg+xml');
+          if (doc.getElementsByTagName('parsererror').length) throw new Error('SVG invalide.');
+          var root=doc.documentElement, vb=(root.getAttribute('viewBox')||'0 0 100 100').trim().split(/[ ,]+/);
+          var vx=parseFloat(vb[0])||0, vy=parseFloat(vb[1])||0, vw=parseFloat(vb[2])||100, vh=parseFloat(vb[3])||100;
+          if (!(vw>0&&vh>0)) throw new Error('viewBox invalide.');
+          var shapes=[], nodes=root.querySelectorAll('polygon,rect,circle,ellipse');
+          function norm(x,y){return [Math.max(0,Math.min(100,(x-vx)/vw*100)),Math.max(0,Math.min(100,(y-vy)/vh*100))];}
+          for(var i=0;i<nodes.length;i++){
+            var n=nodes[i],tag=n.tagName.toLowerCase(),p=[];
+            if(tag==='polygon'){var a=(n.getAttribute('points')||'').trim().split(/[ ,]+/);for(var j=0;j+1<a.length;j+=2)p.push(norm(parseFloat(a[j]),parseFloat(a[j+1])));}
+            else if(tag==='rect'){var x=parseFloat(n.getAttribute('x'))||0,y=parseFloat(n.getAttribute('y'))||0,w=parseFloat(n.getAttribute('width'))||0,h=parseFloat(n.getAttribute('height'))||0;p=[norm(x,y),norm(x+w,y),norm(x+w,y+h),norm(x,y+h)];}
+            else {var cx=parseFloat(n.getAttribute('cx'))||0,cy=parseFloat(n.getAttribute('cy'))||0,rx=parseFloat(n.getAttribute(tag==='circle'?'r':'rx'))||0,ry=tag==='circle'?rx:(parseFloat(n.getAttribute('ry'))||0);for(var k=0;k<24;k++){var ang=k*Math.PI*2/24;p.push(norm(cx+Math.cos(ang)*rx,cy+Math.sin(ang)*ry));}}
+            if(p.length>=3)shapes.push(p);
+          }
+          if(!shapes.length)throw new Error('Le SVG doit contenir polygon, rect, circle ou ellipse. Convertissez les tracés complexes en formes simples.');
+          state.qrCustomShapes=shapes;state.qrLogo='custom';
+          $('qrCustomLogoStatus').textContent='Logo chargé : '+file.name+' ('+shapes.length+' formes).';
+          $('btnClearQrCustomLogo').classList.remove('hidden');$('qrEcLevel').value='H';regeneratePreview();
+        } catch(err){showToast('Logo SVG non pris en charge : '+err.message,true);}
+      }; reader.readAsText(file);
+    });
+    $('btnClearQrCustomLogo').addEventListener('click',function(){state.qrCustomShapes=[];state.qrLogo='none';$('qrCustomLogoFile').value='';$('qrCustomLogoStatus').textContent='Aucun logo importé.';this.classList.add('hidden');$('qrEcLevel').value='M';regeneratePreview();});
     $('optBgColor').addEventListener('input', function () { $('optBgColorHex').value = this.value.toUpperCase(); regeneratePreview(); });
     $('optBgColorHex').addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(this.value)) $('optBgColor').value = this.value; regeneratePreview(); });
     $('optTextColorPicker').addEventListener('input', function () { $('optTextColorHex').value = this.value.toUpperCase(); regeneratePreview(); });
@@ -1563,12 +1593,13 @@
     renderQrTemplateStrip();
     bindEvents();
 
-    setSegActive('qrDotStyleGroup', 'rounded');
-    setSegActive('qrEyeStyleGroup', 'leaf');
-    setSegActive('qrLogoGroup', 'phoenix-fire');
-    $('qrEcLevel').value = 'H';
-    $('qrUseEyeColor').checked = true;
-    $('qrEyeColorRow').classList.remove('hidden');
+    setSegActive('qrDotStyleGroup', 'square');
+    setSegActive('qrEyeStyleGroup', 'square');
+    setSegActive('qrLogoGroup', 'none');
+    $('qrEcLevel').value = 'M';
+    $('qrQuietZone').value = '4';
+    $('qrUseEyeColor').checked = false;
+    $('qrEyeColorRow').classList.add('hidden');
 
     populateSelect('');
     selectSymbology('qrcode', true);
