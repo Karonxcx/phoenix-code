@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (for example: v1.2.1)'
+        description: 'Release tag (for example: v1.2.2)'
         required: true
-        default: 'v1.2.1'
+        default: 'v1.2.2'
 
 permissions:
   contents: write
@@ -74,7 +74,7 @@ jobs:
           chmod +x "${SRC_FOLDER}/Installer Phoenix Code.app/Contents/MacOS/install"
           chmod +x "${SRC_FOLDER}/Installer Phoenix Code.command"
           chmod +x "${SRC_FOLDER}/Desinstaller Phoenix Code.command"
-          hdiutil create -volname "Phoenix Code v1.2.1" -srcfolder "${SRC_FOLDER}" -ov -format UDZO "${DMG_OUT}"
+          hdiutil create -volname "Phoenix Code v1.2.2" -srcfolder "${SRC_FOLDER}" -ov -format UDZO "${DMG_OUT}"
           ls -lh "${DMG_OUT}"
 
       - name: Upload macOS DMG artifact
@@ -101,20 +101,23 @@ jobs:
         run: |
           ls -lh all-assets/
           cat > /tmp/release-notes.md << 'EOF'
-          ## Phoenix Code v1.2.1 — Vector Barcode & QR Studio for Adobe Illustrator
+          ## Phoenix Code v1.2.2 — Vector Barcode & QR Studio for Adobe Illustrator
 
           Developed by **AMRANI Hani** ([@Karonxcx](https://github.com/Karonxcx)) • **100% vector-based CEP extension** for **Adobe Illustrator CC 2019 and later** on **Windows 10 / 11** and **macOS (Apple Silicon & Intel)**.
 
           ### Downloadable packages
           | File | Platform | Description |
           | --- | --- | --- |
-          | **`Phoenix_Code_Setup_Win_v1.2.1.exe`** | **Windows (10 / 11)** | **Native `.exe` installer** (graphical setup wizard, Phoenix branding, Adobe CEP `CSXS 8–16` setup, vector logos and integrated Windows uninstaller) |
-          | **`Phoenix_Code_Setup_Mac_v1.2.1.dmg`** | **macOS (M1–M4 & Intel)** | **Native `.dmg` disk image** containing `Installer Phoenix Code.app`, command-line installer and uninstaller |
-          | **`Phoenix_Code_Setup_Mac_v1.2.1.zip`** | **macOS (Archive ZIP)** | ZIP installation alternative for macOS |
-          | **`Phoenix_Code_v1.2.1.zxp`** | **CEP / ZXP** | Standard ZXP package (without `.debug`) |
-          | **`Phoenix_Code_Vector_Logos_v1.2.1.zip`** | **Logos Vectoriels** | Phoenix Code vector logos in SVG (color, monochrome, badge), plus `.icns` and `.ico` |
+          | **`Phoenix_Code_Setup_Win_v1.2.2.exe`** | **Windows (10 / 11)** | **Native `.exe` installer** (graphical setup wizard, Phoenix branding, Adobe CEP `CSXS 8–16` setup, vector logos and integrated Windows uninstaller) |
+          | **`Phoenix_Code_Setup_Mac_v1.2.2.dmg`** | **macOS (M1–M4 & Intel)** | **Native `.dmg` disk image** containing `Installer Phoenix Code.app`, command-line installer and uninstaller |
+          | **`Phoenix_Code_Setup_Mac_v1.2.2.zip`** | **macOS (Archive ZIP)** | ZIP installation alternative for macOS |
+          | **`Phoenix_Code_v1.2.2.zxp`** | **CEP / ZXP** | Standard ZXP package (without `.debug`) |
+          | **`Phoenix_Code_Vector_Logos_v1.2.2.zip`** | **Logos Vectoriels** | Phoenix Code vector logos in SVG (color, monochrome, badge), plus `.icns` and `.ico` |
 
-          ### What's new in v1.2.1
+          ### What's new in v1.2.2
+          - Fixed QR finder patterns for native Illustrator insertion and SVG export by using explicit white knockout shapes.
+          - White QR knockout shapes are protected from overprint, even when barcode overprint is enabled.
+          - Added regression coverage for all 60 Designer QR style combinations and Illustrator white-knockout behavior.
           - **Interactive About dialog** (`ⓘ` in the header or click the logo / footer): developer card for **AMRANI Hani (`@Karonxcx`)**, live diagnostics (Illustrator version, active panel dimensions, BWIPP engine), keyboard shortcut guide and GitHub / Releases links.
           - **Live ISO/WCAG contrast indicator**: calculates the contrast ratio between bars and background, with a visual warning when contrast may affect scanning.
           - **Quick preview tools**: one-click color inversion, full reset, 100% zoom reset and locally saved custom presets.
