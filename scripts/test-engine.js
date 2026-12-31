@@ -254,8 +254,8 @@ const sandbox = {
   PointType: { SMOOTH: 'SMOOTH', CORNER: 'CORNER' },
   ZOrderMethod: { BRINGTOFRONT: 'BRINGTOFRONT' },
   Transformation: { ORIGIN: 'ORIGIN' },
-  CMYKColor: function () {},
-  RGBColor: function () {},
+  CMYKColor: function () { this.typename = 'CMYKColor'; },
+  RGBColor: function () { this.typename = 'RGBColor'; },
   SpotColor: function () {},
   GradientColor: function () {},
   DocumentPreset: function () {},
@@ -274,7 +274,7 @@ const testCases = [
   { name: 'EAN-13 Outlined + Overprint', cfg: { bcid: 'ean13', symName: 'EAN-13', text: '3760123456784', widthValue: 37.29, unit: 'mm', magnification: 100, barHeightMm: 22, includeText: true, textMode: 'outlines', barColor: { mode: 'k100' }, mergeCompound: true, overprintFill: true } },
   { name: 'EAN-13 Live Text + Border + AltText', cfg: { bcid: 'ean13', symName: 'EAN-13', text: '3760123456784', widthValue: 37.29, unit: 'mm', barHeightMm: 22, includeText: true, textMode: 'live', showBorder: true, borderWidth: 3, barColor: { mode: 'spot', hex: '#1E3A8A', spotName: 'PANTONE 287 C' } } },
   { name: 'Code 128 AltText Above + FitSelection', cfg: { bcid: 'code128', symName: 'Code 128', text: 'PHOENIX-2026', altText: 'REF PHOENIX', textYAlign: 'above', widthValue: 50, unit: 'mm', barHeightMm: 16, includeText: true, placement: 'fitSelection', overprintFill: true } },
-  { name: 'Designer QR + Phoenix Logo', cfg: { bcid: 'qrcode', symName: 'QR Code', is2D: true, designerQR: true, text: 'https://phoenixcode.studio', widthValue: 40, unit: 'mm', qrDotStyle: 'rounded', qrEyeStyle: 'leaf', qrLogo: 'phoenix-fire', useEyeColor: true, eyeColor: { mode: 'rgb', hex: '#F24405' }, includeBackground: true } },
+  { name: 'Designer QR + Phoenix Logo', cfg: { bcid: 'qrcode', symName: 'QR Code', is2D: true, designerQR: true, text: 'https://phoenixcode.studio', widthValue: 40, unit: 'mm', qrDotStyle: 'rounded', qrEyeStyle: 'leaf', qrLogo: 'phoenix-fire', useEyeColor: true, eyeColor: { mode: 'rgb', hex: '#F24405' }, includeBackground: true, overprintFill: true } },
   { name: 'MaxiCode (Hexagons + Rings)', cfg: { bcid: 'maxicode', symName: 'MaxiCode', is2D: true, text: catalog.find(s => s.bcid === 'maxicode').example, extraOpts: { mode: 2, parse: true }, widthValue: 28, unit: 'mm' } },
   { name: 'Swiss QR (Clipped Cross)', cfg: { bcid: 'swissqrcode', symName: 'Swiss QR', is2D: true, text: catalog.find(s => s.bcid === 'swissqrcode').example, widthValue: 46, unit: 'mm' } }
 ];
@@ -286,6 +286,29 @@ for (const tc of testCases) {
   const ir = global.PhoenixVectorEngine.generateVectorBarcode(tc.cfg);
   const res = JSON.parse(host.insertBarcode(JSON.stringify(ir)));
   if (!res.ok) throw new Error(`Host insertBarcode failed for ${tc.name}: ${res.error}`);
+}
+
+function collectIllustratorItems(container, out) {
+  if (!container) return;
+  if (container._items) {
+    for (const item of container._items) {
+      out.push(item);
+      collectIllustratorItems(item, out);
+    }
+  }
+}
+const insertedItems = [];
+collectIllustratorItems({ _items: mockLayers }, insertedItems);
+const whiteOverprints = insertedItems.filter(item => {
+  const c = item.fillColor;
+  return item.fillOverprint === true && c && (
+    (c.typename === 'CMYKColor' && Number(c.cyan) === 0 && Number(c.magenta) === 0 &&
+      Number(c.yellow) === 0 && Number(c.black) === 0) ||
+    (c.typename === 'RGBColor' && Number(c.red) === 255 && Number(c.green) === 255 && Number(c.blue) === 255)
+  );
+});
+if (whiteOverprints.length) {
+  throw new Error('White QR knockout paths must never use overprint.');
 }
 
 // Test all Packaging Presets
