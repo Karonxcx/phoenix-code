@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag de release (ex: v1.2.1)'
+        description: 'Release tag (for example: v1.2.1)'
         required: true
         default: 'v1.2.1'
 
@@ -101,12 +101,12 @@ jobs:
         run: |
           ls -lh all-assets/
           cat > /tmp/release-notes.md << 'EOF'
-          ## Phoenix Code v1.2.1 — Studio Vectoriel Codes-Barres & QR pour Adobe Illustrator
+          ## Phoenix Code v1.2.1 — Vector Barcode & QR Studio for Adobe Illustrator
 
-          Développé par **AMRANI Hani** ([@Karonxcx](https://github.com/Karonxcx)) • Extension CEP **100% vectorielle** compatible **Adobe Illustrator CC 2019 à 2027+** sur **Windows (10 / 11)** et **macOS (Apple Silicon M1–M4 & Intel)**.
+          Developed by **AMRANI Hani** ([@Karonxcx](https://github.com/Karonxcx)) • **100% vector-based CEP extension** for **Adobe Illustrator CC 2019 and later** on **Windows 10 / 11** and **macOS (Apple Silicon & Intel)**.
 
-          ### Fichiers à télécharger
-          | Fichier | Plateforme | Description |
+          ### Downloadable packages
+          | File | Platform | Description |
           | --- | --- | --- |
           | **`Phoenix_Code_Setup_Win_v1.2.1.exe`** | **Windows (10 / 11)** | **Installateur exécutable `.exe` natif** (assistant graphique FR, icône & visuels Phénix, activation automatique Adobe CEP `CSXS 8–16`, logos vectoriels et désinstalleur Windows intégré) |
           | **`Phoenix_Code_Setup_Mac_v1.2.1.dmg`** | **macOS (M1–M4 & Intel)** | **Image disque `.dmg` native** contenant `Installer Phoenix Code.app` (double-clic + icône `.icns`), `Installer Phoenix Code.command` et désinstalleur |
@@ -114,13 +114,13 @@ jobs:
           | **`Phoenix_Code_v1.2.1.zxp`** | **CEP / ZXP** | Archive ZXP standard (sans `.debug`) |
           | **`Phoenix_Code_Vector_Logos_v1.2.1.zip`** | **Logos Vectoriels** | Logo Phénix Code-Barres en SVG (Couleur, Monochrome, Badge) + `.icns` + `.ico` |
 
-          ### Nouveautés v1.2.1
+          ### What's new in v1.2.1
           - **Fenêtre « À propos » interactive** (`ⓘ` dans l'en-tête ou clic sur le logo / pied de page) : carte développeur **AMRANI Hani (`@Karonxcx`)**, diagnostics temps réel (version Illustrator, résolution fenêtre active, moteur BWIPP), guide des raccourcis clavier et liens rapides GitHub / Releases.
           - **Indicateur de Contraste & Lisibilité ISO/WCAG en direct** : calcule en temps réel le ratio de contraste entre les barres et le fond (`✓ Contraste 21.0:1 • ISO`, alerte automatique si risque de scan).
           - **Outils rapides d'aperçu** : **Inversion des couleurs** en 1 clic (`⇄ Inverser`), **Reset** complet (`↺ Reset`), **Reset Zoom 100%** au clic, et **Préréglages personnalisés** sauvegardés localement (`+ Enregistrer` / `✕`).
           - **Raccourcis clavier globaux** : `Ctrl/⌘ + ↵` Insérer, `Ctrl/⌘ + S` Export SVG, `Ctrl/⌘ + ⇧ + C` Copier SVG, `Ctrl/⌘ + K` Rechercher parmi les 111 symbologies, `Échap` Fermer modale.
           - **Préférences persistantes** (langue FR/EN, densité Auto/Compact/Confort, thème) et **activation étendue Adobe CEP `CSXS 8–16`**.
-          - **Tout le moteur 100% vectoriel** : 111 symbologies hors-ligne, QR Designer + Logo Phénix central, 10 préréglages GS1/Packaging, surimpression du noir (`fillOverprint`), BWR (`inkspread`), CMJN K=100%, Ton Direct Spot, Lot CSV et exports SVG / EPS CMJN / PNG 600 DPI.
+          - **Vector barcode engine**: 111 offline symbologies, QR Designer with no center logo by default and optional built-in or imported SVG logo, 10 préréglages GS1/Packaging, surimpression du noir (`fillOverprint`), BWR (`inkspread`), CMJN K=100%, Ton Direct Spot, Lot CSV et exports SVG / EPS CMJN / PNG 600 DPI.
           EOF
 
           if gh release view "${TAG_NAME}" -R "${{ github.repository }}" >/dev/null 2>&1; then
