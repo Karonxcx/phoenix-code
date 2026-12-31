@@ -90,6 +90,18 @@ for (const d of dotStyles) {
         barColor: { mode: 'k100' },
         includeBackground: true
       });
+      // Illustrator uses nonzero winding for compound paths, unlike SVG's
+      // explicit even-odd fill. Every finder eye must therefore contain a
+      // separate white knockout shape in the exported vector IR.
+      const whiteKnockouts = d === 'square'
+        ? ir.rects.filter(x => x[4] === '#FFFFFF').length
+        : d === 'circle'
+          ? ir.compoundEllipses.filter(x => x.role === '#FFFFFF').length
+          : ir.bezierGroups.filter(x => x.role === '#FFFFFF').length;
+      if (whiteKnockouts !== 3) {
+        throw new Error(`QR finder knockout regression: ${d}/${e}/${l} has ${whiteKnockouts}/3 white centers`);
+      }
+
       const svg = global.PhoenixVectorEngine.irToSVG(ir);
       const eps = global.PhoenixVectorEngine.irToEPS(ir);
       if (!svg.includes('<svg') || !eps.includes('%%EOF')) {
