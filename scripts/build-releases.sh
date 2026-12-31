@@ -165,121 +165,29 @@ Note : Le dossier « assets/ » contient également les logos vectoriels
 SVG & ICNS de Phoenix Code prêts à l'emploi.
 MACREADME
 
-(cd "${BUILD_TMP}" && zip -rq "${DIST_DIR}/Phoenix_Code_Mac_v${VERSION}.zip" "Phoenix_Code_Mac_v${VERSION}")
+(cd "${BUILD_TMP}" && zip -rq "${DIST_DIR}/Phoenix_Code_Setup_Mac_v${VERSION}.zip" "Phoenix_Code_Mac_v${VERSION}")
 
 # =============================================================================
-# 3/5 — PACKAGE WINDOWS DEDIE (.bat + PowerShell GUI + uninstall)
+# 3/5 — INSTALLATEUR WINDOWS NATIF (.exe via NSIS)
 # =============================================================================
-echo "=== 3/5 — Construction du package Windows (v${VERSION}) ==="
-WIN_STAGE="${BUILD_TMP}/Phoenix_Code_Windows_v${VERSION}"
-mkdir -p "${WIN_STAGE}"
-cp -R "${ROOT_DIR}/com.phoenixcode.barcode" "${WIN_STAGE}/com.phoenixcode.barcode"
-cp -R "${ROOT_DIR}/assets" "${WIN_STAGE}/assets"
-cp "${ROOT_DIR}/README.md" "${WIN_STAGE}/README.md"
-
-cat > "${WIN_STAGE}/Installer-Phoenix-Code.bat" << 'WINBAT'
-@echo off
-chcp 65001 >nul
-echo ============================================================
-echo   PHOENIX CODE v1.1.0 - Installateur Adobe Illustrator (Win)
-echo ============================================================
-echo.
-
-set "EXT_SRC=%~dp0com.phoenixcode.barcode"
-set "EXT_DEST=%APPDATA%\Adobe\CEP\extensions\com.phoenixcode.barcode"
-
-if not exist "%EXT_SRC%\CSXS\manifest.xml" (
-    echo [ERREUR] Dossier com.phoenixcode.barcode introuvable.
-    echo Decompressez l'archive ZIP complete avant de lancer l'installateur.
-    pause
-    exit /b 1
-)
-
-echo 1/3 - Activation du mode extension Adobe CEP (CSXS 9 a 15)...
-for %%V in (9 10 11 12 13 14 15) do (
-    reg add "HKCU\Software\Adobe\CSXS.%%V" /v PlayerDebugMode /t REG_SZ /d 1 /f >nul 2>&1
-)
-
-echo 2/3 - Copie de l'extension dans :
-echo       %EXT_DEST%
-if not exist "%APPDATA%\Adobe\CEP\extensions" mkdir "%APPDATA%\Adobe\CEP\extensions"
-if exist "%EXT_DEST%" rmdir /s /q "%EXT_DEST%"
-xcopy "%EXT_SRC%" "%EXT_DEST%" /E /I /Y /Q >nul
-
-echo 3/3 - Installation terminee avec succes !
-echo.
-echo Redemarrez Adobe Illustrator puis ouvrez :
-echo   Fenetre ^> Extensions ^> Phoenix Code - Codes-Barres ^& QR
-echo ============================================================
-pause
-WINBAT
-
-cat > "${WIN_STAGE}/Installer-Phoenix-Code-GUI.ps1" << 'WINPS1'
-Add-Type -AssemblyName System.Windows.Forms
-$ErrorActionPreference = 'Stop'
-
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ExtSrc = Join-Path $ScriptDir 'com.phoenixcode.barcode'
-$ExtDest = Join-Path $env:APPDATA 'Adobe\CEP\extensions\com.phoenixcode.barcode'
-
-if (-not (Test-Path (Join-Path $ExtSrc 'CSXS\manifest.xml'))) {
-    [System.Windows.Forms.MessageBox]::Show("Dossier com.phoenixcode.barcode introuvable. Décompressez tout le ZIP avant d'installer.", "Phoenix Code — Erreur", 'OK', 'Error') | Out-Null
-    exit 1
-}
-
-9..15 | ForEach-Object {
-    $key = "HKCU:\Software\Adobe\CSXS.$_"
-    if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
-    Set-ItemProperty -Path $key -Name 'PlayerDebugMode' -Value '1' -Type String
-}
-
-$Parent = Split-Path -Parent $ExtDest
-if (-not (Test-Path $Parent)) { New-Item -ItemType Directory -Path $Parent -Force | Out-Null }
-if (Test-Path $ExtDest) { Remove-Item -Path $ExtDest -Recurse -Force }
-Copy-Item -Path $ExtSrc -Destination $ExtDest -Recurse -Force
-
-[System.Windows.Forms.MessageBox]::Show("Phoenix Code v1.1.0 a été installé avec succès !`n`nRedémarrez Adobe Illustrator puis ouvrez :`nFenêtre > Extensions > Phoenix Code — Codes-Barres & QR", "Phoenix Code — Installation réussie", 'OK', 'Information') | Out-Null
-WINPS1
-
-cat > "${WIN_STAGE}/Desinstaller-Phoenix-Code.bat" << 'WINUN'
-@echo off
-chcp 65001 >nul
-set "EXT_DEST=%APPDATA%\Adobe\CEP\extensions\com.phoenixcode.barcode"
-if exist "%EXT_DEST%" rmdir /s /q "%EXT_DEST%"
-echo Phoenix Code a ete desinstalle d'Adobe Illustrator (Windows).
-pause
-WINUN
-
-cat > "${WIN_STAGE}/LISEZMOI-WINDOWS.txt" << 'WINREADME'
-================================================================
-  PHOENIX CODE v1.1.0 — Edition Windows (10 / 11)
-  Extension 100% Vectorielle pour Adobe Illustrator CC 2019–2027+
-================================================================
-
-INSTALLATION EN 1 CLIC :
-  1. Fermez Adobe Illustrator et décompressez tout le dossier ZIP.
-  2. Double-cliquez sur « Installer-Phoenix-Code.bat »
-     (ou clic droit > Exécuter avec PowerShell sur « Installer-Phoenix-Code-GUI.ps1 »).
-  3. Relancez Adobe Illustrator puis ouvrez :
-     Fenêtre > Extensions > Phoenix Code — Codes-Barres & QR
-WINREADME
-
-(cd "${BUILD_TMP}" && zip -rq "${DIST_DIR}/Phoenix_Code_Windows_v${VERSION}.zip" "Phoenix_Code_Windows_v${VERSION}")
+echo "=== 3/5 — Compilation de l'installateur Windows .exe (v${VERSION}) ==="
+if command -v makensis >/dev/null 2>&1; then
+  makensis -V2 "${ROOT_DIR}/installer/windows/phoenix-code.nsi"
+else
+  echo "[ERREUR] makensis (NSIS) est requis pour compiler Phoenix_Code_Setup_Win_v${VERSION}.exe"
+  exit 1
+fi
 
 # =============================================================================
-# 4/5 — PACKAGE UNIVERSEL (Mac + Windows) & ZXP & PACK LOGOS VECTORIELS
+# 4/5 — ARCHIVE ZXP & PACK LOGOS VECTORIELS
 # =============================================================================
-echo "=== 4/5 — Construction du package Universel, ZXP & Pack Logos ==="
-(cd "${ROOT_DIR}" && zip -rq "${DIST_DIR}/Phoenix_Code_Universal_v${VERSION}.zip" com.phoenixcode.barcode assets scripts/install-macos.sh scripts/install-windows.bat scripts/uninstall-macos.sh scripts/uninstall-windows.bat README.md)
-
-# ZXP archive (valid CEP bundle zip structure without .debug)
+echo "=== 4/5 — Construction du ZXP & Pack Logos Vectoriels ==="
 ZXP_STAGE="${BUILD_TMP}/zxp"
 mkdir -p "${ZXP_STAGE}"
 cp -R "${ROOT_DIR}/com.phoenixcode.barcode/." "${ZXP_STAGE}/"
 rm -f "${ZXP_STAGE}/.debug"
 (cd "${ZXP_STAGE}" && zip -rq "${DIST_DIR}/Phoenix_Code_v${VERSION}.zxp" .)
 
-# Vector Logos Pack
 (cd "${ROOT_DIR}" && zip -rq "${DIST_DIR}/Phoenix_Code_Vector_Logos_v${VERSION}.zip" assets)
 
 echo "=== 5/5 — Nettoyage et récapitulatif ==="

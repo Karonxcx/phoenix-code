@@ -1,4 +1,4 @@
-name: Build & Publish Phoenix Code Release
+name: Build & Publish Phoenix Code Release (.exe & macOS)
 
 on:
   push:
@@ -15,8 +15,8 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Test, Package (macOS & Windows) & Release
+  build-linux-win:
+    name: Test, Build Windows Setup (.exe) & Packages
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -27,42 +27,90 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Setup Python & Pillow (for macOS .icns / Windows .ico icons)
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
+      - name: Install NSIS, Pillow & Node dependencies
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nsis
           npm ci
           python3 -m pip install --quiet pillow
 
       - name: Run full 111-symbology & Illustrator ES3 test suite
         run: node scripts/test-engine.js
 
-      - name: Build macOS, Windows, Universal, ZXP & Vector Logo packages
+      - name: Compile Phoenix_Code_Setup_Win.exe, Mac ZIP, ZXP & Vector Logos
         run: |
           chmod +x scripts/build-releases.sh scripts/build-icons.py
           ./scripts/build-releases.sh
 
-      - name: Publish GitHub Release with all platform assets
+      - name: Upload built artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-win-and-common
+          path: dist/*
+
+  build-macos-dmg:
+    name: Build Native macOS Installer (.dmg)
+    runs-on: macos-latest
+    needs: build-linux-win
+    steps:
+      - name: Download built Mac package
+        uses: actions/download-artifact@v4
+        with:
+          name: release-win-and-common
+          path: dist
+
+      - name: Package Phoenix_Code_Setup_Mac_v1.1.0.dmg
+        run: |
+          mkdir -p dmg_stage
+          unzip -q dist/Phoenix_Code_Setup_Mac_v1.1.0.zip -d dmg_stage
+          SRC_FOLDER="$(find dmg_stage -maxdepth 1 -mindepth 1 -type d | head -n 1)"
+          chmod +x "${SRC_FOLDER}/Installer Phoenix Code.app/Contents/MacOS/install"
+          chmod +x "${SRC_FOLDER}/Installer Phoenix Code.command"
+          chmod +x "${SRC_FOLDER}/Desinstaller Phoenix Code.command"
+          hdiutil create -volname "Phoenix Code v1.1.0" -srcfolder "${SRC_FOLDER}" -ov -format UDZO "dist/Phoenix_Code_Setup_Mac_v1.1.0.dmg"
+          ls -lh dist/Phoenix_Code_Setup_Mac_v1.1.0.dmg
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-dmg
+          path: dist/Phoenix_Code_Setup_Mac_v1.1.0.dmg
+
+  publish-release:
+    name: Publish Official GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-linux-win, build-macos-dmg]
+    steps:
+      - name: Download all release assets
+        uses: actions/download-artifact@v4
+        with:
+          path: all-assets
+          merge-multiple: true
+
+      - name: Publish GitHub Release with .exe, .dmg, .zip & .zxp
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ inputs.tag || github.ref_name }}
         run: |
+          ls -lh all-assets/
           cat > /tmp/release-notes.md << 'EOF'
           ## Phoenix Code v1.1.0 — Studio Vectoriel Codes-Barres & QR pour Adobe Illustrator
 
-          Extension CEP **100% vectorielle** compatible **Adobe Illustrator CC 2019 à 2027+** sur **macOS (Apple Silicon M1–M4 & Intel)** et **Windows (10 / 11)**.
+          Extension CEP **100% vectorielle** compatible **Adobe Illustrator CC 2019 à 2027+** sur **Windows (10 / 11)** et **macOS (Apple Silicon M1–M4 & Intel)**.
 
           ### Fichiers à télécharger
-          | Fichier | Plateforme | Contenu |
+          | Fichier | Plateforme | Description |
           | --- | --- | --- |
-          | **`Phoenix_Code_Mac_v1.1.0.zip`** | **macOS** (M1–M4 & Intel) | `Installer Phoenix Code.app` (double-clic + icône `.icns`), `Installer Phoenix Code.command`, désinstallateur, extension & logos SVG |
-          | **`Phoenix_Code_Windows_v1.1.0.zip`** | **Windows** (10 / 11) | `Installer-Phoenix-Code.bat`, `Installer-Phoenix-Code-GUI.ps1`, désinstallateur, extension & logos SVG |
-          | **`Phoenix_Code_Universal_v1.1.0.zip`** | **macOS + Windows** | Pack multiplateforme complet |
-          | **`Phoenix_Code_v1.1.0.zxp`** | **ZXP / CEP** | Archive ZXP standard (sans `.debug`) |
-          | **`Phoenix_Code_Vector_Logos_v1.1.0.zip`** | **Logos Vectoriels** | Logo Phénix Code-Barres en SVG (Couleur, Monochrome, Badge) + ICNS + ICO |
+          | **`Phoenix_Code_Setup_Win_v1.1.0.exe`** | **Windows (10 / 11)** | **Installateur exécutable `.exe` natif** (assistant graphique FR, icône Phénix, activation automatique CEP `CSXS 9–15`, logos vectoriels et désinstalleur Windows intégré) |
+          | **`Phoenix_Code_Setup_Mac_v1.1.0.dmg`** | **macOS (M1–M4 & Intel)** | **Image disque `.dmg` native** contenant `Installer Phoenix Code.app` (double-clic + icône `.icns`), `Installer Phoenix Code.command` et désinstalleur |
+          | **`Phoenix_Code_Setup_Mac_v1.1.0.zip`** | **macOS (Archive ZIP)** | Alternative ZIP directe pour macOS |
+          | **`Phoenix_Code_v1.1.0.zxp`** | **CEP / ZXP** | Archive ZXP standard (sans `.debug`) |
+          | **`Phoenix_Code_Vector_Logos_v1.1.0.zip`** | **Logos Vectoriels** | Logo Phénix Code-Barres en SVG (Couleur, Monochrome, Badge) + `.icns` + `.ico` |
 
           ### Nouveautés & Points forts v1.1.0
           - **Fenêtre 100% adaptative multi-écrans** : panneau ancré ultra-compact (`280 px`), panneau standard, et **mode Studio 2 colonnes** automatique sur écrans larges / 4K (`≥ 760 px`), avec zoom d'aperçu `50%–250%`, densité d'affichage (Auto/Compact/Confort) et interface **FR / EN**.
@@ -72,14 +120,13 @@ jobs:
             - **Surimpression du noir (`fillOverprint`)**, **Noir 100% K (CMJN)**, CMJN, RVB, **Ton Direct (Spot / Pantone)** et Repérage.
             - **10 Préréglages Packaging & GS1 1 clic** (EAN-13 SC0/SC2/SC6, QR Carte/Affiche, GS1 Data Matrix Pharma, ITF-14 Carton, ISBN, Swiss QR), facteur d'échelle `25–400%`, réduction BWR (`inkspread`), bordure/cadre vectoriel, texte alternatif, couleur texte distincte et **Adapter à la sélection**.
           - **Studio QR Designer** : 11 assistants de contenu (URL, Texte, Wi-Fi, vCard, E-mail, Tél, SMS, WhatsApp, GPS, **Calendrier vEvent**, **Paiement SEPA EPC**), 5 formes de modules, 4 styles d'yeux et **Logo Phénix vectoriel central**.
-          - **Lot / Série + Import CSV** avec aperçu visuel de grille + exports **SVG**, **EPS CMJN**, **PNG HD (300/600 DPI)** et **Copie SVG**.
+          - **Lot / Série + Import CSV** avec aperçu visuel de grille + exports **SVG**, **EPS CMJN**, **PNG HD (150/300/600 DPI)** et **Copie SVG**.
           EOF
 
+          # Remove existing release cleanly if re-publishing same tag so no stale zip assets remain
           if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
-            gh release upload "${TAG_NAME}" dist/* --clobber
-            gh release edit "${TAG_NAME}" --title "Phoenix Code ${TAG_NAME} — Adobe Illustrator (macOS & Windows)" --notes-file /tmp/release-notes.md
-          else
-            gh release create "${TAG_NAME}" dist/* \
-              --title "Phoenix Code ${TAG_NAME} — Adobe Illustrator (macOS & Windows)" \
-              --notes-file /tmp/release-notes.md
+            gh release delete "${TAG_NAME}" --yes
           fi
+          gh release create "${TAG_NAME}" all-assets/* \
+            --title "Phoenix Code ${TAG_NAME} — Adobe Illustrator (Windows .exe & macOS .dmg)" \
+            --notes-file /tmp/release-notes.md

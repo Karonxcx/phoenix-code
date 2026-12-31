@@ -68,20 +68,19 @@ Phoenix Code s'adapte automatiquement à la taille de votre panneau et de votre 
 
 ## Téléchargement & Installation
 
-Rendez-vous sur la page **[Releases](../../releases/latest)** et téléchargez le pack adapté à votre système :
+Rendez-vous sur la page **[Releases](../../releases/latest)** et téléchargez l'installateur correspondant à votre système :
 
-### macOS (Apple Silicon M1–M4 & Intel)
-Téléchargez **`Phoenix_Code_Mac_v1.1.0.zip`**, décompressez-le puis :
+### Windows (10 / 11) — Installateur `.exe`
 1. Fermez Adobe Illustrator.
-2. **Méthode A** : Double-cliquez sur **`Installer Phoenix Code.app`** *(clic droit → Ouvrir si Gatekeeper demande confirmation)*.
-   **Méthode B** : Double-cliquez sur **`Installer Phoenix Code.command`**.
-3. Relancez Adobe Illustrator → **`Fenêtre > Extensions > Phoenix Code — Codes-Barres & QR`**.
+2. Téléchargez et lancez **`Phoenix_Code_Setup_Win_v1.1.0.exe`**.
+3. Suivez l'assistant d'installation (active automatiquement Adobe CEP `CSXS 9–15`, installe l'extension, les logos vectoriels et le désinstalleur Windows).
+4. Relancez Adobe Illustrator → **`Fenêtre > Extensions > Phoenix Code — Codes-Barres & QR`**.
 
-### Windows (10 / 11)
-Téléchargez **`Phoenix_Code_Windows_v1.1.0.zip`**, décompressez-le puis :
+### macOS (Apple Silicon M1–M4 & Intel) — `.dmg` ou `.zip`
 1. Fermez Adobe Illustrator.
-2. Double-cliquez sur **`Installer-Phoenix-Code.bat`** *(ou clic droit → Exécuter avec PowerShell sur `Installer-Phoenix-Code-GUI.ps1`)*.
-3. Relancez Adobe Illustrator → **`Fenêtre > Extensions > Phoenix Code — Codes-Barres & QR`**.
+2. Téléchargez **`Phoenix_Code_Setup_Mac_v1.1.0.dmg`** *(ou `Phoenix_Code_Setup_Mac_v1.1.0.zip`)*.
+3. Ouvrez-le puis double-cliquez sur **`Installer Phoenix Code.app`** *(clic droit → Ouvrir si Gatekeeper demande confirmation)* ou sur **`Installer Phoenix Code.command`**.
+4. Relancez Adobe Illustrator → **`Fenêtre > Extensions > Phoenix Code — Codes-Barres & QR`**.
 
 ### Aperçu hors Illustrator (Navigateur)
 Ouvrez simplement `com.phoenixcode.barcode/client/index.html` dans Chrome, Safari, Edge ou Firefox pour utiliser l'interface complète et exporter vos codes en **SVG / EPS CMJN / PNG 600 DPI**.
