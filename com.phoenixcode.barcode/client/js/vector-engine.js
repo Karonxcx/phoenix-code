@@ -511,49 +511,39 @@
       var oSize = 7 * cell;
       var mSize = 5 * cell;
       var iSize = 3 * cell;
+      var whiteRole = '#FFFFFF';
 
+      // IMPORTANT: Illustrator compound paths do not reliably preserve SVG's
+      // even-odd fill rule. Build each finder ring as three independent fills:
+      // dark outer shape, explicit white knockout, dark 3x3 core.
       if (eyeStyle === 'square') {
-        // Outer hollow frame as compound polygon (even-odd punches center cleanly!)
-        compoundPolys.push({
-          role: eyeColorRole,
-          paths: [
-            [[ex, ey], [ex + oSize, ey], [ex + oSize, ey + oSize], [ex, ey + oSize]],
-            [[ex + cell, ey + cell], [ex + cell + mSize, ey + cell], [ex + cell + mSize, ey + cell + mSize], [ex + cell, ey + cell + mSize]]
-          ]
-        });
+        rects.push([ex, ey, oSize, oSize, eyeColorRole]);
+        rects.push([ex + cell, ey + cell, mSize, mSize, whiteRole]);
         rects.push([ex + 2 * cell, ey + 2 * cell, iSize, iSize, eyeColorRole]);
       } else if (eyeStyle === 'rounded') {
         bezierGroups.push({
           role: eyeColorRole,
-          compound: true,
-          subpaths: [
-            roundedRectSubpath(ex, ey, oSize, oSize, 1.8 * cell),
-            roundedRectSubpath(ex + cell, ey + cell, mSize, mSize, 1.1 * cell)
-          ]
+          compound: false,
+          subpaths: [roundedRectSubpath(ex, ey, oSize, oSize, 1.8 * cell)]
+        });
+        bezierGroups.push({
+          role: whiteRole,
+          compound: false,
+          subpaths: [roundedRectSubpath(ex + cell, ey + cell, mSize, mSize, 1.1 * cell)]
         });
         bezierGroups.push({
           role: eyeColorRole,
           compound: false,
-          subpaths: [
-            roundedRectSubpath(ex + 2 * cell, ey + 2 * cell, iSize, iSize, 0.9 * cell)
-          ]
+          subpaths: [roundedRectSubpath(ex + 2 * cell, ey + 2 * cell, iSize, iSize, 0.9 * cell)]
         });
       } else if (eyeStyle === 'circle') {
         var cx = ex + 3.5 * cell;
         var cy = ey + 3.5 * cell;
-        compoundEllipses.push({
-          role: eyeColorRole,
-          items: [
-            [cx, cy, 3.5 * cell, 3.5 * cell],
-            [cx, cy, 2.5 * cell, 2.5 * cell]
-          ]
-        });
-        compoundEllipses.push({
-          role: eyeColorRole,
-          items: [[cx, cy, 1.5 * cell, 1.5 * cell]]
-        });
+        compoundEllipses.push({ role: eyeColorRole, items: [[cx, cy, 3.5 * cell, 3.5 * cell]] });
+        compoundEllipses.push({ role: whiteRole, items: [[cx, cy, 2.5 * cell, 2.5 * cell]] });
+        compoundEllipses.push({ role: eyeColorRole, items: [[cx, cy, 1.5 * cell, 1.5 * cell]] });
       } else if (eyeStyle === 'leaf') {
-        // Phoenix Wing / Leaf Eye: sharp corner pointing toward center of QR, 3 smooth curved corners!
+        // Asymmetric Phoenix leaf eyes use the same explicit knockout strategy.
         var outerR = eo.corner === 'tl' ? [2.2 * cell, 2.2 * cell, 0.3 * cell, 2.2 * cell] :
                      eo.corner === 'tr' ? [2.2 * cell, 2.2 * cell, 2.2 * cell, 0.3 * cell] :
                                           [2.2 * cell, 0.3 * cell, 2.2 * cell, 2.2 * cell];
@@ -565,23 +555,23 @@
                                           [1.1 * cell, 0.15 * cell, 1.1 * cell, 1.1 * cell];
         bezierGroups.push({
           role: eyeColorRole,
-          compound: true,
-          subpaths: [
-            roundedRectSubpath(ex, ey, oSize, oSize, outerR),
-            roundedRectSubpath(ex + cell, ey + cell, mSize, mSize, innerR)
-          ]
+          compound: false,
+          subpaths: [roundedRectSubpath(ex, ey, oSize, oSize, outerR)]
+        });
+        bezierGroups.push({
+          role: whiteRole,
+          compound: false,
+          subpaths: [roundedRectSubpath(ex + cell, ey + cell, mSize, mSize, innerR)]
         });
         bezierGroups.push({
           role: eyeColorRole,
           compound: false,
-          subpaths: [
-            roundedRectSubpath(ex + 2 * cell, ey + 2 * cell, iSize, iSize, coreR)
-          ]
+          subpaths: [roundedRectSubpath(ex + 2 * cell, ey + 2 * cell, iSize, iSize, coreR)]
         });
       }
     }
 
-    // 2. Draw Data Modules in pure vector geometry
+        // 2. Draw Data Modules in pure vector geometry
     if (dotStyle === 'square') {
       // Merge horizontal runs per row for super clean lightweight Illustrator paths!
       for (var r = 0; r < N; r++) {
