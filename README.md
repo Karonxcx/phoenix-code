@@ -162,3 +162,7 @@ Phoenix Code is part of the Phoenix creative-production suite.
 The original Phoenix Code source is released under the [MIT License](LICENSE). Third-party components retain their own licenses; see [Third-Party Notices](licenses/README.md). The QR Code name is a registered trademark of DENSO WAVE INCORPORATED.
 
 Project documentation, repository presentation and release notes are maintained in English.
+
+## Contributing and project guide
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting issues and submitting changes, and the [project guide](docs/PROJECT_GUIDE.md) for usage and development notes.
